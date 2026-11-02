@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+jobs:
+  release:
+    name: Validate and package release
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      NEXT_PUBLIC_APP_URL: https://app.startuppilot.ai
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: release-anon-key
+      DATABASE_URL: postgresql://startuppilot:startuppilot@localhost:5432/startuppilot?schema=public
+      DIRECT_URL: postgresql://startuppilot:startuppilot@localhost:5432/startuppilot?schema=public
+      GEMINI_API_KEY: release-gemini-key
+      JOB_WORKER_SECRET: release-worker-secret-12345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm release:check
+      - run: pnpm db:generate
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_BUILD_TIME: ${{ github.event.repository.updated_at }}
+          NEXT_PUBLIC_COMMIT_SHA: ${{ github.sha }}
+          NEXT_PUBLIC_DEPLOYMENT_ENV: production
+      - run: tar -czf startuppilot-ai-${{ github.sha }}.tgz .next/standalone .next/static public prisma Dockerfile docker-compose.yml docs README.md DEPLOYMENT.md OPERATIONS.md SECURITY.md API_OVERVIEW.md ARCHITECTURE.md CHANGELOG.md VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: startuppilot-ai-release
+          path: startuppilot-ai-*.tgz

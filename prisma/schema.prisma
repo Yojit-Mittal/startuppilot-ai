@@ -1,0 +1,902 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Industry {
+  AI
+  Healthcare
+  EdTech
+  FinTech
+  ClimateTech
+  Cybersecurity
+  Agriculture
+  Marketplace
+  Travel
+  Gaming
+  Manufacturing
+  Other
+}
+
+enum StartupStage {
+  Idea
+  Research
+  Prototype
+  MVP
+  Beta
+  Launched
+  Growth
+}
+
+enum Status {
+  Draft
+  Active
+  Completed
+  Archived
+}
+
+enum NotificationType {
+  SUCCESS
+  INFO
+  WARNING
+  ERROR
+  SYSTEM
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum MemberStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+
+enum ProjectPermission {
+  READ
+  WRITE
+  ADMIN
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  EXPIRED
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum UsageMetricType {
+  PROJECTS
+  AI_ANALYSES
+  REPORTS
+  COPILOT_MESSAGES
+  TEAM_MEMBERS
+  STORAGE_MB
+}
+
+model User {
+  id               String          @id @db.Uuid
+  email            String?         @unique
+  name             String?
+  image            String?
+  projects         Project[]
+  notifications    Notification[]
+  backgroundJobs   BackgroundJob[]
+  ownedOrganizations Organization[] @relation("OrganizationOwner")
+  workspaceMemberships WorkspaceMember[]
+  workspaceInvitations WorkspaceInvitation[]
+  sentWorkspaceInvitations WorkspaceInvitation[] @relation("WorkspaceInvitationSender")
+  activityLogs     ActivityLog[]
+  isPlatformAdmin Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model Project {
+  id            String       @id @default(uuid()) @db.Uuid
+  userId        String       @db.Uuid
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startupName   String       @db.VarChar(120)
+  slug          String       @db.VarChar(140)
+  tagline       String       @db.VarChar(160)
+  description   String       @db.Text
+  industry      Industry
+  country       String       @db.VarChar(80)
+  startupStage  StartupStage
+  status        Status       @default(Draft)
+  logoUrl       String?      @db.VarChar(500)
+  website       String?      @db.VarChar(500)
+  isFavorite    Boolean      @default(false)
+  isArchived    Boolean      @default(false)
+  deletedAt     DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  analyses                  StartupAnalysis[]
+  leanCanvases              LeanCanvas[]
+  personas                  CustomerPersona[]
+  competitorAnalyses        CompetitorAnalysis[]
+  strategicAnalyses         StrategicAnalysis[]
+  marketOpportunityAnalyses MarketOpportunityAnalysis[]
+  executionRoadmaps         ExecutionRoadmap[]
+  generatedReports          GeneratedReport[]
+  healthSnapshots           HealthSnapshot[]
+  copilotConversations      CopilotConversation[]
+  analyticsSnapshots        AnalyticsSnapshot[]
+  analyticsEvents           AnalyticsEvent[]
+  backgroundJobs            BackgroundJob[]
+  projectAccess             ProjectAccess[]
+  activityLogs              ActivityLog[]
+
+  @@unique([userId, slug])
+  @@index([userId, deletedAt, isArchived])
+  @@index([userId, isFavorite])
+  @@index([userId, industry])
+  @@index([userId, startupStage])
+  @@index([userId, status])
+  @@index([userId, updatedAt])
+}
+
+model StartupAnalysis {
+  id                     String   @id @default(uuid()) @db.Uuid
+  projectId              String   @db.Uuid
+  project                Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysisVersion        Int
+  executiveSummary       String   @db.Text
+  problemStatement       String   @db.Text
+  solutionOverview       String   @db.Text
+  targetAudience         String   @db.Text
+  valueProposition       String   @db.Text
+  competitiveAdvantage   String   @db.Text
+  marketOpportunity      String   @db.Text
+  risks                  String[]
+  recommendations        String[]
+  overallScore           Int
+  confidenceScore        Int
+  generatedAt            DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@unique([projectId, analysisVersion])
+  @@index([projectId, generatedAt])
+  @@index([projectId, analysisVersion])
+}
+
+model LeanCanvas {
+  id                      String   @id @default(uuid()) @db.Uuid
+  projectId               String   @db.Uuid
+  project                 Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysisVersion         Int
+  problem                 String   @db.Text
+  customerSegments        String   @db.Text
+  uniqueValueProposition  String   @db.Text
+  solution                String   @db.Text
+  channels                String   @db.Text
+  revenueStreams          String   @db.Text
+  costStructure           String   @db.Text
+  keyMetrics              String   @db.Text
+  unfairAdvantage         String   @db.Text
+  generatedByAI           Boolean  @default(true)
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@unique([projectId, analysisVersion])
+  @@index([projectId, createdAt])
+  @@index([projectId, analysisVersion])
+}
+
+model CustomerPersona {
+  id                   String   @id @default(uuid()) @db.Uuid
+  projectId            String   @db.Uuid
+  project              Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysisVersion      Int
+  personaName          String   @db.VarChar(120)
+  ageRange             String   @db.VarChar(40)
+  gender               String   @db.VarChar(40)
+  occupation           String   @db.VarChar(120)
+  location             String   @db.VarChar(120)
+  education            String   @db.VarChar(120)
+  incomeRange          String   @db.VarChar(80)
+  companySize          String?  @db.VarChar(80)
+  industry             String?  @db.VarChar(80)
+  bio                  String   @db.Text
+  goals                String   @db.Text
+  painPoints           String   @db.Text
+  motivations          String   @db.Text
+  behaviours           String   @db.Text
+  preferredChannels    String   @db.Text
+  buyingTriggers       String   @db.Text
+  objections           String   @db.Text
+  preferredContent     String   @db.Text
+  technologyUsage      String   @db.Text
+  personalityTraits    String   @db.Text
+  quote                String   @db.Text
+  avatarSeed           String   @db.VarChar(80)
+  generatedByAI        Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([projectId, analysisVersion])
+  @@index([projectId, createdAt])
+  @@index([projectId, occupation])
+}
+
+model CompetitorAnalysis {
+  id               String       @id @default(uuid()) @db.Uuid
+  projectId        String       @db.Uuid
+  project          Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysisVersion  Int
+  marketOverview   String       @db.Text
+  marketSize       String       @db.VarChar(120)
+  growthRate       String       @db.VarChar(80)
+  keyTrends        String[]
+  barriersToEntry  String[]
+  risks            String[]
+  recommendations  String[]
+  generatedByAI    Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  competitors      Competitor[]
+
+  @@unique([projectId, analysisVersion])
+  @@index([projectId, createdAt])
+  @@index([projectId, analysisVersion])
+}
+
+enum CompetitorType {
+  Direct
+  Indirect
+  Replacement
+}
+
+enum ThreatLevel {
+  Low
+  Medium
+  High
+  Critical
+}
+
+model Competitor {
+  id                   String             @id @default(uuid()) @db.Uuid
+  analysisId           String             @db.Uuid
+  analysis             CompetitorAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  
+  name                 String             @db.VarChar(120)
+  description          String             @db.Text
+  website              String?            @db.VarChar(500)
+  logoUrl              String?            @db.VarChar(500)
+  
+  competitorType       CompetitorType
+  threatLevel          ThreatLevel
+  
+  targetAudience       String             @db.Text
+  valueProposition     String             @db.Text
+  pricingStrategy      String             @db.Text
+  marketingStrategy    String             @db.Text
+  
+  strengths            String[]
+  weaknesses           String[]
+  keyFeatures          String[]
+  
+  differentiation      String             @db.Text
+  marketShare          String             @db.VarChar(80)
+  
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([analysisId])
+  @@index([analysisId, competitorType])
+  @@index([analysisId, threatLevel])
+}
+
+model StrategicAnalysis {
+  id               String   @id @default(uuid()) @db.Uuid
+  projectId        String   @db.Uuid
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysisVersion  Int
+  generatedByAI    Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  swot             SWOTAnalysis?
+  businessModel    BusinessModelCanvas?
+  porterForces     PortersFiveForces?
+  pestel           PESTELAnalysis?
+
+  @@unique([projectId, analysisVersion])
+  @@index([projectId, createdAt])
+  @@index([projectId, analysisVersion])
+}
+
+model SWOTAnalysis {
+  id                    String             @id @default(uuid()) @db.Uuid
+  strategicAnalysisId   String             @unique @db.Uuid
+  strategicAnalysis     StrategicAnalysis  @relation(fields: [strategicAnalysisId], references: [id], onDelete: Cascade)
+  strengths             String[]
+  weaknesses            String[]
+  opportunities         String[]
+  threats               String[]
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+}
+
+model BusinessModelCanvas {
+  id                      String             @id @default(uuid()) @db.Uuid
+  strategicAnalysisId     String             @unique @db.Uuid
+  strategicAnalysis       StrategicAnalysis  @relation(fields: [strategicAnalysisId], references: [id], onDelete: Cascade)
+  keyPartners             String[]
+  keyActivities           String[]
+  keyResources            String[]
+  valuePropositions       String[]
+  customerRelationships   String[]
+  channels                String[]
+  customerSegments        String[]
+  costStructure           String[]
+  revenueStreams           String[]
+  createdAt               DateTime           @default(now())
+  updatedAt               DateTime           @updatedAt
+}
+
+model PortersFiveForces {
+  id                              String             @id @default(uuid()) @db.Uuid
+  strategicAnalysisId             String             @unique @db.Uuid
+  strategicAnalysis               StrategicAnalysis  @relation(fields: [strategicAnalysisId], references: [id], onDelete: Cascade)
+  competitiveRivalry              String             @db.Text
+  supplierPower                   String             @db.Text
+  buyerPower                      String             @db.Text
+  threatOfSubstitutes             String             @db.Text
+  threatOfNewEntrants             String             @db.Text
+  overallIndustryAttractiveness   String             @db.Text
+  createdAt                       DateTime           @default(now())
+  updatedAt                       DateTime           @updatedAt
+}
+
+model PESTELAnalysis {
+  id                    String             @id @default(uuid()) @db.Uuid
+  strategicAnalysisId   String             @unique @db.Uuid
+  strategicAnalysis     StrategicAnalysis  @relation(fields: [strategicAnalysisId], references: [id], onDelete: Cascade)
+  political             String[]
+  economic              String[]
+  social                String[]
+  technological         String[]
+  environmental         String[]
+  legal                 String[]
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+}
+
+// ── Market Opportunity & Investor Readiness ───────────────────────────────────
+
+model MarketOpportunityAnalysis {
+  id               String   @id @default(uuid()) @db.Uuid
+  projectId        String   @db.Uuid
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysisVersion  Int
+  generatedByAI    Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  marketOpportunity MarketOpportunity?
+  goToMarket        GoToMarketStrategy?
+  investorReadiness InvestorReadiness?
+
+  @@unique([projectId, analysisVersion])
+  @@index([projectId, createdAt])
+  @@index([projectId, analysisVersion])
+}
+
+model MarketOpportunity {
+  id                     String                    @id @default(uuid()) @db.Uuid
+  analysisId             String                    @unique @db.Uuid
+  analysis               MarketOpportunityAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  tam                    String                    @db.Text
+  sam                    String                    @db.Text
+  som                    String                    @db.Text
+  marketGrowthRate       String                    @db.VarChar(80)
+  marketSummary          String                    @db.Text
+  marketAssumptions      String[]
+  expansionOpportunities String[]
+  marketRisks            String[]
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+}
+
+model GoToMarketStrategy {
+  id                  String                    @id @default(uuid()) @db.Uuid
+  analysisId          String                    @unique @db.Uuid
+  analysis            MarketOpportunityAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  positioning         String                    @db.Text
+  pricingStrategy     String                    @db.Text
+  launchPlan          String                    @db.Text
+  customerAcquisition String                    @db.Text
+  salesStrategy       String                    @db.Text
+  growthStrategy      String                    @db.Text
+  marketingChannels   String[]
+  earlyAdopters       String[]
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+}
+
+model InvestorReadiness {
+  id                         String                    @id @default(uuid()) @db.Uuid
+  analysisId                 String                    @unique @db.Uuid
+  analysis                   MarketOpportunityAnalysis @relation(fields: [analysisId], references: [id], onDelete: Cascade)
+  overallScore               Int
+  investmentScore            Int
+  technologyScore            Int
+  scalabilityScore           Int
+  marketScore                Int
+  teamScore                  Int
+  executionScore             Int
+  fundingStageRecommendation String                    @db.VarChar(120)
+  keyStrengths               String[]
+  majorRisks                 String[]
+  recommendations            String[]
+  createdAt                  DateTime                  @default(now())
+  updatedAt                  DateTime                  @updatedAt
+}
+
+// ── Execution Roadmap ─────────────────────────────────────────────────────────
+
+enum TaskPriority {
+  High
+  Medium
+  Low
+}
+
+enum TaskStatus {
+  Todo
+  InProgress
+  Done
+}
+
+enum RiskLevel {
+  High
+  Medium
+  Low
+}
+
+model ExecutionRoadmap {
+  id                  String         @id @default(uuid()) @db.Uuid
+  projectId           String         @db.Uuid
+  project             Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  analysisVersion     Int
+  title               String         @db.VarChar(200)
+  overview            String         @db.Text
+  estimatedDuration   String         @db.VarChar(80)
+  successProbability  String         @db.VarChar(80)
+  generatedByAI       Boolean        @default(true)
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  phases              RoadmapPhase[]
+
+  @@unique([projectId, analysisVersion])
+  @@index([projectId, createdAt])
+  @@index([projectId, analysisVersion])
+}
+
+model RoadmapPhase {
+  id                String         @id @default(uuid()) @db.Uuid
+  roadmapId         String         @db.Uuid
+  roadmap           ExecutionRoadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  title             String         @db.VarChar(120)
+  description       String         @db.Text
+  order             Int
+  estimatedDuration String         @db.VarChar(80)
+  objectives        String[]
+  successCriteria   String[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  tasks             RoadmapTask[]
+
+  @@index([roadmapId, order])
+}
+
+model RoadmapTask {
+  id              String       @id @default(uuid()) @db.Uuid
+  phaseId         String       @db.Uuid
+  phase           RoadmapPhase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  title           String       @db.VarChar(200)
+  description     String       @db.Text
+  priority        TaskPriority @default(Medium)
+  status          TaskStatus   @default(Todo)
+  estimatedHours  Int          @default(0)
+  owner           String       @db.VarChar(80)
+  dependencies    String[]
+  deliverables    String[]
+  successCriteria String       @db.Text
+  riskLevel       RiskLevel    @default(Medium)
+  kpi             String       @db.Text
+  dueDate         String?      @db.VarChar(40)
+  order           Int          @default(0)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([phaseId])
+  @@index([phaseId, order])
+  @@index([phaseId, priority])
+  @@index([phaseId, status])
+}
+
+enum ReportType {
+  ExecutiveSummary
+  StartupValidation
+  LeanCanvas
+  CustomerPersonas
+  CompetitorAnalysis
+  StrategicAnalysis
+  InvestorReadiness
+  GoToMarket
+  ExecutionRoadmap
+  CompleteStartup
+}
+
+enum ReportFileFormat {
+  PDF
+  DOCX
+  HTML
+  Markdown
+  JSON
+  CSV
+}
+
+enum ReportStatus {
+  Ready
+  Failed
+}
+
+model GeneratedReport {
+  id          String           @id @default(uuid()) @db.Uuid
+  projectId   String           @db.Uuid
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String           @db.VarChar(200)
+  reportType  ReportType
+  description String           @db.Text
+  fileFormat  ReportFileFormat
+  status      ReportStatus     @default(Ready)
+  snapshot    Json             @default("{}")
+  generatedAt DateTime         @default(now())
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([projectId, generatedAt])
+  @@index([projectId, reportType])
+}
+
+model HealthSnapshot {
+  id                     String   @id @default(uuid()) @db.Uuid
+  projectId              String   @db.Uuid
+  project                Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  overallHealthScore     Int
+  validationScore        Int
+  marketScore            Int
+  competitionScore       Int
+  executionScore         Int
+  investorReadinessScore Int
+  strategyScore          Int
+  lastCalculatedAt       DateTime @default(now())
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([projectId, lastCalculatedAt])
+  @@index([projectId, createdAt])
+}
+
+model CopilotConversation {
+  id        String           @id @default(uuid()) @db.Uuid
+  projectId String           @db.Uuid
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title     String           @db.VarChar(160)
+  isPinned  Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  messages  CopilotMessage[]
+
+  @@index([projectId, updatedAt])
+  @@index([projectId, isPinned])
+}
+
+model CopilotMessage {
+  id             String               @id @default(uuid()) @db.Uuid
+  conversationId String               @db.Uuid
+  conversation   CopilotConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String               @db.VarChar(20)
+  content        String               @db.Text
+  sources        Json                 @default("[]")
+  tokens         Int                  @default(0)
+  createdAt      DateTime             @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([role])
+}
+
+model AnalyticsSnapshot {
+  id                     String   @id @default(uuid()) @db.Uuid
+  projectId              String   @db.Uuid
+  project                Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  snapshotDate           DateTime @default(now())
+  overallHealthScore     Int
+  validationScore        Int
+  marketScore            Int
+  competitionScore       Int
+  executionScore         Int
+  investorReadinessScore Int
+  projectCompleteness    Int
+  reportCount            Int
+  analysisCount          Int
+  roadmapCompletion      Int
+  createdAt              DateTime @default(now())
+
+  @@index([projectId, snapshotDate])
+  @@index([projectId, createdAt])
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  projectId String   @db.Uuid
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  eventType String   @db.VarChar(80)
+  eventName String   @db.VarChar(160)
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([projectId, eventType])
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String           @db.VarChar(160)
+  message   String           @db.Text
+  type      NotificationType @default(INFO)
+  severity  String           @db.VarChar(40)
+  isRead    Boolean          @default(false)
+  actionUrl String?          @db.VarChar(500)
+  metadata  Json             @default("{}")
+  createdAt DateTime         @default(now())
+  readAt    DateTime?
+  archivedAt DateTime?
+
+  @@index([userId, archivedAt, createdAt])
+  @@index([userId, isRead, createdAt])
+  @@index([userId, type])
+}
+
+model BackgroundJob {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId    String    @db.Uuid
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  jobType      String    @db.VarChar(100)
+  status       JobStatus @default(QUEUED)
+  progress     Int       @default(0)
+  startedAt    DateTime?
+  completedAt  DateTime?
+  failedAt     DateTime?
+  errorMessage String?   @db.Text
+  metadata     Json      @default("{}")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([userId, status, createdAt])
+  @@index([projectId, status, createdAt])
+  @@index([jobType, status])
+}
+
+model Organization {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String      @db.VarChar(120)
+  slug        String      @unique @db.VarChar(140)
+  logoUrl     String?     @db.VarChar(500)
+  ownerId     String      @db.Uuid
+  owner       User        @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  workspaces  Workspace[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([ownerId])
+}
+
+model Workspace {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @db.Uuid
+  organization   Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String                @db.VarChar(120)
+  description    String?               @db.Text
+  members        WorkspaceMember[]
+  projectAccess  ProjectAccess[]
+  invitations    WorkspaceInvitation[]
+  activityLogs   ActivityLog[]
+  subscription   WorkspaceSubscription? @ignore
+  usageMetrics   UsageMetric[]          @ignore
+  billingEvents  BillingEvent[]         @ignore
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model WorkspaceMember {
+  id          String       @id @default(uuid()) @db.Uuid
+  workspaceId String       @db.Uuid
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String       @db.Uuid
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        WorkspaceRole
+  status      MemberStatus @default(INVITED)
+  joinedAt    DateTime?
+
+  @@unique([workspaceId, userId])
+  @@index([userId, status])
+  @@index([workspaceId, role, status])
+}
+
+model ProjectAccess {
+  id          String            @id @default(uuid()) @db.Uuid
+  projectId   String            @db.Uuid
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  workspaceId String            @db.Uuid
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  permission  ProjectPermission
+  createdAt   DateTime          @default(now())
+
+  @@unique([projectId, workspaceId])
+  @@index([workspaceId, permission])
+  @@index([projectId, permission])
+}
+
+model WorkspaceInvitation {
+  id          String           @id @default(uuid()) @db.Uuid
+  workspaceId String           @db.Uuid
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  email       String           @db.VarChar(255)
+  role        WorkspaceRole
+  status      InvitationStatus @default(PENDING)
+  token       String           @unique @db.VarChar(120)
+  invitedById String           @db.Uuid
+  invitedBy   User             @relation("WorkspaceInvitationSender", fields: [invitedById], references: [id], onDelete: Cascade)
+  userId      String?          @db.Uuid
+  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  declinedAt  DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([workspaceId, status])
+  @@index([email, status])
+  @@index([userId, status])
+}
+
+model ActivityLog {
+  id          String     @id @default(uuid()) @db.Uuid
+  userId      String?    @db.Uuid
+  user        User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  workspaceId String?    @db.Uuid
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  projectId   String?    @db.Uuid
+  project     Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  eventType   String     @db.VarChar(80)
+  message     String     @db.Text
+  metadata    Json       @default("{}")
+  createdAt   DateTime   @default(now())
+
+  @@index([workspaceId, createdAt])
+  @@index([projectId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model SubscriptionPlan {
+  id             String                  @id @default(uuid()) @db.Uuid
+  name           String                  @db.VarChar(80)
+  slug           String                  @unique @db.VarChar(80)
+  description    String                  @db.Text
+  monthlyPrice   Int
+  yearlyPrice    Int
+  currency       String                  @default("USD") @db.VarChar(3)
+  features       Json                    @default("{}")
+  limits         Json                    @default("{}")
+  isActive       Boolean                 @default(true)
+  subscriptions  WorkspaceSubscription[]
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  @@index([isActive, monthlyPrice])
+  @@ignore
+}
+
+model WorkspaceSubscription {
+  id                 String             @id @default(uuid()) @db.Uuid
+  workspaceId        String             @unique @db.Uuid
+  workspace          Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  planId             String             @db.Uuid
+  plan               SubscriptionPlan   @relation(fields: [planId], references: [id], onDelete: Restrict)
+  status             SubscriptionStatus @default(TRIAL)
+  billingCycle       BillingCycle       @default(MONTHLY)
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  cancelAtPeriodEnd  Boolean            @default(false)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([planId, status])
+  @@index([status, currentPeriodEnd])
+  @@ignore
+}
+
+model UsageMetric {
+  id           String          @id @default(uuid()) @db.Uuid
+  workspaceId  String          @db.Uuid
+  workspace    Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  metric       UsageMetricType
+  currentValue Int             @default(0)
+  limitValue   Int
+  resetDate    DateTime
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([workspaceId, metric])
+  @@index([metric, resetDate])
+  @@ignore
+}
+
+model BillingEvent {
+  id          String    @id @default(uuid()) @db.Uuid
+  workspaceId String    @db.Uuid
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  eventType   String    @db.VarChar(100)
+  status      String    @db.VarChar(60)
+  metadata    Json      @default("{}")
+  createdAt   DateTime  @default(now())
+
+  @@index([workspaceId, createdAt])
+  @@index([eventType, status])
+  @@ignore
+}
+
+model FeatureFlag {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(80)
+  name        String   @db.VarChar(120)
+  description String   @db.Text
+  isEnabled   Boolean  @default(true)
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isEnabled])
+  @@ignore
+}

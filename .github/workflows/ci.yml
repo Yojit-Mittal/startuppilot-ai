@@ -1,0 +1,56 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - develop
+
+jobs:
+  verify:
+    name: Install, lint, test, and build
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
+      DATABASE_URL: postgresql://startuppilot:startuppilot@localhost:5432/startuppilot?schema=public
+      DIRECT_URL: postgresql://startuppilot:startuppilot@localhost:5432/startuppilot?schema=public
+      GEMINI_API_KEY: ci-gemini-key
+      JOB_WORKER_SECRET: ci-worker-secret-12345
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: startuppilot
+          POSTGRES_USER: startuppilot
+          POSTGRES_PASSWORD: startuppilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U startuppilot -d startuppilot"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm db:deploy
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm test:integration
+      - run: pnpm coverage
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

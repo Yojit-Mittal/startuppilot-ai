@@ -1,0 +1,50 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: startuppilot-ai:dev
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://startuppilot:startuppilot@postgres:5432/startuppilot?schema=public
+      DIRECT_URL: postgresql://startuppilot:startuppilot@postgres:5432/startuppilot?schema=public
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_DEPLOYMENT_ENV: development
+    volumes:
+      - .:/app
+      - app_node_modules:/app/node_modules
+      - app_next:/app/.next
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: startuppilot
+      POSTGRES_USER: startuppilot
+      POSTGRES_PASSWORD: startuppilot
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U startuppilot -d startuppilot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  app_node_modules:
+  app_next:
+  postgres_dev_data:

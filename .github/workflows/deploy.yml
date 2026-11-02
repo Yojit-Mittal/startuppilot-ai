@@ -1,0 +1,53 @@
+name: Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target deployment environment
+        required: true
+        default: production
+        type: choice
+        options:
+          - staging
+          - production
+
+jobs:
+  readiness:
+    name: Build, verify migrations, and check readiness
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    env:
+      NODE_ENV: production
+      NEXT_PUBLIC_DEPLOYMENT_ENV: ${{ inputs.environment }}
+      NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      JOB_WORKER_SECRET: ${{ secrets.JOB_WORKER_SECRET }}
+      JOB_WORKER_URL: ${{ vars.JOB_WORKER_URL }}
+      QSTASH_TOKEN: ${{ secrets.QSTASH_TOKEN }}
+      QSTASH_PUBLISH_URL: ${{ vars.QSTASH_PUBLISH_URL }}
+      ADMIN_USER_IDS: ${{ vars.ADMIN_USER_IDS }}
+      NEXT_PUBLIC_COMMIT_SHA: ${{ github.sha }}
+      NEXT_PUBLIC_BUILD_TIME: ${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.19.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm db:status
+      - run: pnpm deploy:check
+      - run: pnpm build
+      - run: docker build --tag startuppilot-ai:${{ github.sha }} .
+      - name: Post-deployment health check
+        if: ${{ vars.PRODUCTION_HEALTH_URL != '' }}
+        run: curl --fail --retry 6 --retry-delay 10 "${{ vars.PRODUCTION_HEALTH_URL }}"
