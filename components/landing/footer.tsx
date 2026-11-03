@@ -5,7 +5,6 @@ import { APP_NAME } from '@/constants';
 const exploreLinks = [
   { label: 'Features', href: '#features' },
   { label: 'How It Works', href: '#how-it-works' },
-  { label: 'Pricing', href: '/pricing' },
   { label: 'FAQ', href: '#faq' },
 ];
 

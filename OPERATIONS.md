@@ -5,7 +5,7 @@
 - Review `/status` for health, performance, and dependency state.
 - Review application logs for elevated error or fatal events.
 - Confirm background job queues are draining.
-- Confirm billing plan reads and admin dashboard load successfully.
+- Confirm the admin dashboard loads successfully.
 - Check database storage and connection utilization.
 
 ## Maintenance Tasks

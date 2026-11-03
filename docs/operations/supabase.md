@@ -6,7 +6,7 @@ StartupPilot uses Next.js App Router with Supabase Auth and Prisma-backed Postgr
 component -> server action / service -> repository -> Prisma -> Supabase Postgres
 ```
 
-Browser components should use `lib/supabase/client.ts` only for Supabase Auth browser operations such as OAuth. Server actions and route handlers should use `lib/supabase/server.ts` for session-aware auth operations.
+Browser components should use `lib/supabase/client.ts` only for Supabase Auth browser operations. Server actions and route handlers should use `lib/supabase/server.ts` for session-aware auth operations.
 
 ## Environment
 
@@ -25,7 +25,7 @@ Server-side Prisma database access also requires `DATABASE_URL` and `DIRECT_URL`
 
 | Existing area | Current persistence | Supabase table mapping |
 | --- | --- | --- |
-| Auth login, signup, OAuth, password reset | Supabase Auth via centralized clients | `auth.users`; mirrored into public `"User"` after signup/login/callback. |
+| Auth login, signup, email verification, and password reset | Supabase Auth via centralized clients | `auth.users`; mirrored into public `"User"` after signup/login/callback. |
 | User profile shell | Supabase Auth metadata plus public user row | `"User"`. |
 | Projects | Server actions and `ProjectRepository` | `"Project"`. |
 | Startup analysis | Repository/service generated records | `"StartupAnalysis"`. |
@@ -58,7 +58,7 @@ Policy helpers:
 | `app_can_access_project(project_id, minimum_permission)` | Checks project ownership or shared workspace project access. |
 | Analysis/roadmap/copilot helpers | Resolve nested records back to project access. |
 
-Historical billing catalog tables may still exist in production databases from earlier migrations. They are not used by the application after billing removal and should only be dropped in a separately approved data-retention migration.
+Legacy `SubscriptionPlan`, `WorkspaceSubscription`, `UsageMetric`, and `BillingEvent` tables may still exist in production databases from earlier applied migrations. They are no longer represented in the Prisma schema or used by the application; retain them until a separately approved data-retention migration can safely remove them.
 
 ## Supabase Dashboard Steps
 

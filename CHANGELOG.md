@@ -14,4 +14,4 @@ All notable changes to StartupPilot AI are tracked in this file.
 
 ### Verified
 
-- Existing production hardening, monitoring, billing, RBAC, analytics, AI, jobs, and testing surfaces are packaged for production deployment without adding product functionality.
+- Existing production hardening, monitoring, RBAC, analytics, AI, jobs, and testing surfaces are packaged for production deployment without adding product functionality.

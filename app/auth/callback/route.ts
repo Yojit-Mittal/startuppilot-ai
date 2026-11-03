@@ -16,12 +16,12 @@ export async function GET(request: NextRequest) {
   const next = getSafePostAuthPath(searchParams.get("next"));
   const errorDescription = searchParams.get("error_description");
   if (errorDescription) {
-    return loginErrorRedirect(origin, "Google sign-in could not be completed. Please try again.");
+    return loginErrorRedirect(origin, "Authentication could not be completed. Please try again.");
   }
 
   const response = NextResponse.redirect(new URL(next, origin));
   if (!code) {
-    return loginErrorRedirect(origin, "The sign-in response was incomplete. Please try again.");
+    return loginErrorRedirect(origin, "The authentication response was incomplete. Please try again.");
   }
 
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY } = getSupabaseEnv();
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
 
   if (error || !data.user || !data.session) {
     console.error("Supabase auth callback exchange failed", { message: error?.message });
-    return loginErrorRedirect(origin, "Google sign-in could not be completed. Please try again.");
+    return loginErrorRedirect(origin, "Authentication could not be completed. Please try again.");
   }
 
   try {

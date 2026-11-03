@@ -84,28 +84,6 @@ enum InvitationStatus {
   EXPIRED
 }
 
-enum SubscriptionStatus {
-  TRIAL
-  ACTIVE
-  PAST_DUE
-  CANCELLED
-  EXPIRED
-}
-
-enum BillingCycle {
-  MONTHLY
-  YEARLY
-}
-
-enum UsageMetricType {
-  PROJECTS
-  AI_ANALYSES
-  REPORTS
-  COPILOT_MESSAGES
-  TEAM_MEMBERS
-  STORAGE_MB
-}
-
 model User {
   id               String          @id @db.Uuid
   email            String?         @unique
@@ -740,9 +718,6 @@ model Workspace {
   projectAccess  ProjectAccess[]
   invitations    WorkspaceInvitation[]
   activityLogs   ActivityLog[]
-  subscription   WorkspaceSubscription? @ignore
-  usageMetrics   UsageMetric[]          @ignore
-  billingEvents  BillingEvent[]         @ignore
   createdAt      DateTime              @default(now())
   updatedAt      DateTime              @updatedAt
 
@@ -818,73 +793,6 @@ model ActivityLog {
   @@index([workspaceId, createdAt])
   @@index([projectId, createdAt])
   @@index([userId, createdAt])
-}
-
-model SubscriptionPlan {
-  id             String                  @id @default(uuid()) @db.Uuid
-  name           String                  @db.VarChar(80)
-  slug           String                  @unique @db.VarChar(80)
-  description    String                  @db.Text
-  monthlyPrice   Int
-  yearlyPrice    Int
-  currency       String                  @default("USD") @db.VarChar(3)
-  features       Json                    @default("{}")
-  limits         Json                    @default("{}")
-  isActive       Boolean                 @default(true)
-  subscriptions  WorkspaceSubscription[]
-  createdAt      DateTime                @default(now())
-  updatedAt      DateTime                @updatedAt
-
-  @@index([isActive, monthlyPrice])
-  @@ignore
-}
-
-model WorkspaceSubscription {
-  id                 String             @id @default(uuid()) @db.Uuid
-  workspaceId        String             @unique @db.Uuid
-  workspace          Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  planId             String             @db.Uuid
-  plan               SubscriptionPlan   @relation(fields: [planId], references: [id], onDelete: Restrict)
-  status             SubscriptionStatus @default(TRIAL)
-  billingCycle       BillingCycle       @default(MONTHLY)
-  currentPeriodStart DateTime
-  currentPeriodEnd   DateTime
-  cancelAtPeriodEnd  Boolean            @default(false)
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
-
-  @@index([planId, status])
-  @@index([status, currentPeriodEnd])
-  @@ignore
-}
-
-model UsageMetric {
-  id           String          @id @default(uuid()) @db.Uuid
-  workspaceId  String          @db.Uuid
-  workspace    Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  metric       UsageMetricType
-  currentValue Int             @default(0)
-  limitValue   Int
-  resetDate    DateTime
-  updatedAt    DateTime        @updatedAt
-
-  @@unique([workspaceId, metric])
-  @@index([metric, resetDate])
-  @@ignore
-}
-
-model BillingEvent {
-  id          String    @id @default(uuid()) @db.Uuid
-  workspaceId String    @db.Uuid
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  eventType   String    @db.VarChar(100)
-  status      String    @db.VarChar(60)
-  metadata    Json      @default("{}")
-  createdAt   DateTime  @default(now())
-
-  @@index([workspaceId, createdAt])
-  @@index([eventType, status])
-  @@ignore
 }
 
 model FeatureFlag {

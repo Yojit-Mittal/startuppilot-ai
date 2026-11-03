@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, UserRound, Mail, LockKeyhole } from "lucide-react";
-import { AuthCard, FieldError, GoogleButton, PasswordStrength } from "@/components/auth";
+import { AuthCard, FieldError, PasswordStrength } from "@/components/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,8 +39,6 @@ export function SignupForm({ nextPath = "/dashboard" }: { nextPath?: string }) {
     <div><Label htmlFor="signup-confirm" className="text-white/75">Confirm password</Label><Input id="signup-confirm" type="password" autoComplete="new-password" placeholder="Repeat your password" className="mt-1.5 border-white/15 bg-white/[0.06] text-white placeholder:text-white/30" error={!!errors.confirmPassword} {...register("confirmPassword")} /><FieldError message={errors.confirmPassword?.message} /></div>
     <label className="flex cursor-pointer items-start gap-2 text-xs leading-relaxed text-white/55"><input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-white/10 accent-indigo-500" {...register("acceptTerms")} />I agree to the Terms of Service and Privacy Policy.</label><FieldError message={errors.acceptTerms?.message} />
     <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Create account</Button>
-    <div className="relative py-1"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-white/10" /></div><span className="relative mx-auto block w-fit px-3 text-[11px] uppercase tracking-widest text-white/35">or</span></div>
-    <GoogleButton nextPath={nextPath} />
     <p className="pt-1 text-center text-sm text-white/50">Already have an account? <Link href="/login" className="font-medium text-indigo-300 hover:text-indigo-200">Sign in</Link></p>
   </form></AuthCard>;
 }

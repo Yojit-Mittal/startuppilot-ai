@@ -39,4 +39,4 @@ Use short-lived branches from `main`. Release tags must match the version in bot
 
 ## Review Focus
 
-Reviews should prioritize security, access control, database migrations, breaking route changes, billing behavior, and operational regressions.
+Reviews should prioritize security, access control, database migrations, breaking route changes, and operational regressions.
