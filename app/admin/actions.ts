@@ -1,6 +1,7 @@
 'use server';
 
 import { notFound } from 'next/navigation';
+import type { User } from '@prisma/client';
 import { requireAuth } from '@/lib/auth/session';
 import { AdminService } from '@/services/admin/admin-service';
 import { DiagnosticsService, HealthService, LoggingService, MonitoringService, PerformanceService } from '@/services/system';
@@ -17,7 +18,7 @@ export async function getAdminDashboard() {
   const dashboard = await AdminService.dashboard();
   return {
     ...dashboard,
-    recentUsers: dashboard.recentUsers.map((userRow) => ({
+    recentUsers: dashboard.recentUsers.map((userRow: User) => ({
       ...userRow,
       createdAt: userRow.createdAt.toISOString(),
       updatedAt: userRow.updatedAt.toISOString(),
