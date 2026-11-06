@@ -5,6 +5,8 @@ import { NotificationService } from '@/services/notifications';
 import { LoggingService } from '@/services/system';
 import { WorkerService } from './worker-service';
 
+const LOCAL_RETRY_DELAY_MS = 1_000;
+
 export class JobQueueService {
   static async create(userId: string, projectId: string, jobType: JobType, metadata?: Prisma.InputJsonValue) {
     const job = await JobRepository.create(userId, projectId, { jobType, metadata });
@@ -82,7 +84,27 @@ export class JobQueueService {
       throw new Error('Production background jobs require QSTASH_TOKEN/QSTASH_PUBLISH_URL or JOB_WORKER_URL/JOB_WORKER_SECRET.');
     }
 
-    void WorkerService.processJob(jobId);
+    void this.runLocalWorker(jobId);
+  }
+
+  /**
+   * QStash redelivers a retryable job after the processing endpoint responds
+   * with a 503. In development there is no external dispatcher, so mirror that
+   * behavior instead of leaving the job queued after its first failed attempt.
+   */
+  private static async runLocalWorker(jobId: string): Promise<void> {
+    try {
+      const result = await WorkerService.processJob(jobId);
+      if (result.status !== 'retry') return;
+
+      await new Promise<void>((resolve) => setTimeout(resolve, LOCAL_RETRY_DELAY_MS));
+      await this.runLocalWorker(jobId);
+    } catch (error) {
+      LoggingService.error('error', 'Local background job worker failed unexpectedly', {
+        jobId,
+        error: error instanceof Error ? error.message : 'Unknown worker error',
+      });
+    }
   }
 }
 

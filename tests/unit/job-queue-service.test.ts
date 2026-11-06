@@ -37,6 +37,7 @@ describe('JobQueueService dispatch', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
     process.env = { ...originalEnv, NODE_ENV: 'test' };
@@ -106,9 +107,29 @@ describe('JobQueueService dispatch', () => {
     delete process.env.QSTASH_TOKEN;
     delete process.env.QSTASH_PUBLISH_URL;
 
+    mocks.processJob.mockResolvedValue({ status: 'completed', processed: true });
+
     await JobQueueService.dispatch('6f3bfa45-467b-4d2f-9b56-feb6f07f05ad');
 
     expect(mocks.processJob).toHaveBeenCalledWith('6f3bfa45-467b-4d2f-9b56-feb6f07f05ad');
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('retries local retryable jobs until the worker completes them', async () => {
+    vi.useFakeTimers();
+    process.env.NODE_ENV = 'development';
+    delete process.env.JOB_WORKER_URL;
+    delete process.env.JOB_WORKER_SECRET;
+    delete process.env.QSTASH_TOKEN;
+    delete process.env.QSTASH_PUBLISH_URL;
+    mocks.processJob
+      .mockResolvedValueOnce({ status: 'retry', processed: false, retryable: true, attempts: 1, maxAttempts: 3 })
+      .mockResolvedValueOnce({ status: 'completed', processed: true });
+
+    await JobQueueService.dispatch('6f3bfa45-467b-4d2f-9b56-feb6f07f05ad');
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(mocks.processJob).toHaveBeenCalledTimes(2);
+    expect(mocks.processJob).toHaveBeenNthCalledWith(2, '6f3bfa45-467b-4d2f-9b56-feb6f07f05ad');
   });
 });

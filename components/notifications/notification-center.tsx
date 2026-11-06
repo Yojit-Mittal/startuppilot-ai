@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Archive, Bell, CheckCheck, Info, Search, Trash2 } from 'lucide-react';
+import { Archive, CheckCheck, Info, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { archiveNotification, deleteNotification, getNotificationCount, getNotifications, markAllRead, markRead } from '@/app/dashboard/notifications/actions';
+import { archiveNotification, deleteNotification, getNotifications, markAllRead, markRead } from '@/app/dashboard/notifications/actions';
 import { formatRelativeTime } from '@/lib/notifications/utils';
 import type { notificationTypeSchema } from '@/lib/notifications/validation';
 import type { z } from 'zod';
@@ -77,7 +77,6 @@ export function NotificationCenter({ initialData }: { initialData: NotificationD
     </div>
   );
 }
-
 export function NotificationList({ title, notifications, empty, onChanged }: { title: string; notifications: NotificationItem[]; empty: string; onChanged: () => void }) {
   return (
     <Card className="border-border/70 bg-card/80 shadow-sm">
@@ -128,30 +127,5 @@ export function NotificationCard({ notification, onChanged }: { notification: No
         </Button>
       </div>
     </article>
-  );
-}
-
-export function NotificationBadge() {
-  const query = useQuery({
-    queryKey: ['notification-count'],
-    queryFn: getNotificationCount,
-    refetchInterval: 10000,
-  });
-  const count = query.data ?? 0;
-  if (!count) return <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-background" />;
-  return <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 py-0.5 text-center text-[10px] font-semibold text-primary-foreground">{count > 99 ? '99+' : count}</span>;
-}
-
-export function NotificationDrawer({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-lg border border-border/70 bg-card/80 p-4 shadow-sm">{children}</div>;
-}
-
-export function EmptyNotificationState() {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/10 p-8 text-center">
-      <Bell className="h-5 w-5 text-muted-foreground" />
-      <p className="mt-3 text-sm font-medium">You are all caught up</p>
-      <p className="mt-1 text-xs text-muted-foreground">New updates will appear here as your workspace grows.</p>
-    </div>
   );
 }

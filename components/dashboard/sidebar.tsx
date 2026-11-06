@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, Building2, CircleHelp, Inbox, LayoutDashboard, ListChecks, LogOut, PanelLeftClose, PanelLeftOpen, Settings, Sparkles, UserRound, Users, X, FolderKanban } from "lucide-react";
+import { Bell, Building2, Inbox, LayoutDashboard, ListChecks, LogOut, PanelLeftClose, PanelLeftOpen, Sparkles, UserRound, Users, X, FolderKanban } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { LogoutButton } from "@/components/auth/logout-button";
@@ -16,10 +16,7 @@ const navigation: DashboardNavItem[] = [
   { label: "Workspaces", href: "/dashboard/workspaces", icon: Users },
   { label: "Invitations", href: "/dashboard/invitations", icon: Inbox },
   { label: "Background Jobs", href: "/dashboard/jobs", icon: ListChecks },
-  { label: "Profile", href: "/dashboard/profile", icon: UserRound },
-  { label: "Settings", href: "/dashboard/settings", icon: Settings },
   { label: "Account", href: "/dashboard/account", icon: UserRound },
-  { label: "Help & support", href: "/dashboard/help", icon: CircleHelp },
   { label: "Notifications", href: "/dashboard/notifications", icon: Bell },
 ];
 

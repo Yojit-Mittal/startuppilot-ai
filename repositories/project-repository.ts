@@ -13,6 +13,13 @@ export type ProjectListResult = {
   totalPages: number;
 };
 
+export type DashboardProjectOverview = {
+  recentProjects: Project[];
+  activeProjectCount: number;
+  favoriteProjectCount: number;
+  archivedProjectCount: number;
+};
+
 type AuthUserSnapshot = {
   id: string;
   email?: string | null;
@@ -77,7 +84,31 @@ export class ProjectRepository {
     };
   }
 
-  static async findByIdForUser(userId: string, projectId: string, permission: ProjectPermission = "READ") {
+  static async dashboardOverview(userId: string): Promise<DashboardProjectOverview> {
+    const activeWhere = this.buildWhere(userId, { visibility: "active" });
+    const favoriteWhere = this.buildWhere(userId, { visibility: "active", favorite: true });
+    const archivedWhere = this.buildWhere(userId, { visibility: "archived" });
+
+    const [recentProjects, activeProjectCount, favoriteProjectCount, archivedProjectCount] =
+      await prisma.$transaction([
+        prisma.project.findMany({
+          where: activeWhere,
+          orderBy: this.buildOrderBy("updated"),
+          take: 6,
+        }),
+        prisma.project.count({ where: activeWhere }),
+        prisma.project.count({ where: favoriteWhere }),
+        prisma.project.count({ where: archivedWhere }),
+      ]);
+
+    return { recentProjects, activeProjectCount, favoriteProjectCount, archivedProjectCount };
+  }
+
+  static async findByIdForUser(
+    userId: string,
+    projectId: string,
+    permission: ProjectPermission = "READ"
+  ) {
     return prisma.project.findFirst({
       where: {
         id: projectId,
@@ -175,8 +206,13 @@ export class ProjectRepository {
     });
   }
 
-  private static buildWhere(userId: string, query: ProjectListQueryValues): Prisma.ProjectWhereInput {
-    const and: Prisma.ProjectWhereInput[] = [AccessControlService.projectAccessWhere(userId, "READ")];
+  private static buildWhere(
+    userId: string,
+    query: ProjectListQueryValues
+  ): Prisma.ProjectWhereInput {
+    const and: Prisma.ProjectWhereInput[] = [
+      AccessControlService.projectAccessWhere(userId, "READ"),
+    ];
     const visibility = query.visibility ?? "active";
 
     if (visibility === "active") {
@@ -224,7 +260,9 @@ export class ProjectRepository {
     return { AND: and };
   }
 
-  private static buildOrderBy(sort?: ProjectListQueryValues["sort"]): Prisma.ProjectOrderByWithRelationInput[] {
+  private static buildOrderBy(
+    sort?: ProjectListQueryValues["sort"]
+  ): Prisma.ProjectOrderByWithRelationInput[] {
     if (sort === "oldest") return [{ createdAt: "asc" }];
     if (sort === "alphabetical") return [{ startupName: "asc" }];
     if (sort === "updated") return [{ updatedAt: "desc" }];

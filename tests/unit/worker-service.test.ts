@@ -144,7 +144,7 @@ describe('WorkerService', () => {
     expect(result).toMatchObject({ status: 'retry', retryable: true, attempts: 1, maxAttempts: 3 });
     expect(mocks.update).toHaveBeenCalledWith(
       '6f3bfa45-467b-4d2f-9b56-feb6f07f05ad',
-      expect.objectContaining({ status: 'QUEUED', errorMessage: 'Gemini rate limit reached.' })
+      expect.objectContaining({ status: 'QUEUED', errorMessage: null })
     );
   });
 

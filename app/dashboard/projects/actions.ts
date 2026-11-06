@@ -3,10 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/lib/auth/session";
 import { ProjectRepository } from "@/repositories/project-repository";
-import { projectFormSchema, projectIdSchema, projectListQuerySchema } from "@/lib/projects/validation";
+import {
+  projectFormSchema,
+  projectIdSchema,
+  projectListQuerySchema,
+} from "@/lib/projects/validation";
 import { serializeProject } from "@/lib/projects/utils";
 import { NotificationService } from "@/services/notifications";
 import { ActivityRepository } from "@/repositories/activity-repository";
+import { LoggingService } from "@/services/system/logging-service";
 
 export type ProjectActionState = {
   ok: boolean;
@@ -15,17 +20,33 @@ export type ProjectActionState = {
   fieldErrors?: Record<string, string[]>;
 };
 
+export type DashboardOverviewState =
+  | {
+      available: true;
+      recentProjects: ReturnType<typeof serializeProject>[];
+      activeProjectCount: number;
+      favoriteProjectCount: number;
+      archivedProjectCount: number;
+    }
+  | { available: false };
+
 function authSnapshot(user: Awaited<ReturnType<typeof requireAuth>>) {
   const metadata = user.user_metadata ?? {};
   return {
     id: user.id,
     email: user.email,
-    name: typeof metadata.full_name === "string" ? metadata.full_name : typeof metadata.name === "string" ? metadata.name : null,
+    name:
+      typeof metadata.full_name === "string"
+        ? metadata.full_name
+        : typeof metadata.name === "string"
+          ? metadata.name
+          : null,
     image: typeof metadata.avatar_url === "string" ? metadata.avatar_url : null,
   };
 }
 
 function refreshProjects(projectId?: string) {
+  revalidatePath("/dashboard");
   revalidatePath("/dashboard/projects");
   if (projectId) {
     revalidatePath(`/dashboard/projects/${projectId}`);
@@ -43,6 +64,30 @@ export async function getProjects(input: unknown) {
     ...result,
     projects: result.projects.map(serializeProject),
   };
+}
+
+export async function getDashboardOverview(): Promise<DashboardOverviewState> {
+  const user = await requireAuth("/dashboard");
+
+  try {
+    await ProjectRepository.ensureUser(authSnapshot(user));
+    const overview = await ProjectRepository.dashboardOverview(user.id);
+
+    return {
+      available: true,
+      recentProjects: overview.recentProjects.map(serializeProject),
+      activeProjectCount: overview.activeProjectCount,
+      favoriteProjectCount: overview.favoriteProjectCount,
+      archivedProjectCount: overview.archivedProjectCount,
+    };
+  } catch (error) {
+    LoggingService.error("error", "Dashboard project data is unavailable.", {
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      prismaCode:
+        typeof error === "object" && error && "code" in error ? String(error.code) : undefined,
+    });
+    return { available: false };
+  }
 }
 
 export async function getProjectById(projectId: string) {
@@ -80,7 +125,12 @@ export async function createProject(input: unknown): Promise<ProjectActionState>
   }
 
   const project = await ProjectRepository.create(user.id, parsed.data);
-  await ActivityRepository.create({ userId: user.id, projectId: project.id, eventType: "Project Created", message: `${project.startupName} was created.` });
+  await ActivityRepository.create({
+    userId: user.id,
+    projectId: project.id,
+    eventType: "Project Created",
+    message: `${project.startupName} was created.`,
+  });
   refreshProjects(project.id);
 
   return {
@@ -90,7 +140,10 @@ export async function createProject(input: unknown): Promise<ProjectActionState>
   };
 }
 
-export async function updateProject(projectId: string, input: unknown): Promise<ProjectActionState> {
+export async function updateProject(
+  projectId: string,
+  input: unknown
+): Promise<ProjectActionState> {
   const user = await requireAuth("/dashboard/projects");
   const id = projectIdSchema.safeParse(projectId);
 
@@ -109,7 +162,11 @@ export async function updateProject(projectId: string, input: unknown): Promise<
     };
   }
 
-  const conflict = await ProjectRepository.findNameConflict(user.id, parsed.data.startupName, id.data);
+  const conflict = await ProjectRepository.findNameConflict(
+    user.id,
+    parsed.data.startupName,
+    id.data
+  );
   if (conflict) {
     return {
       ok: false,
@@ -121,7 +178,12 @@ export async function updateProject(projectId: string, input: unknown): Promise<
   const project = await ProjectRepository.update(user.id, id.data, parsed.data);
   if (!project) return { ok: false, message: "Project not found." };
 
-  await ActivityRepository.create({ userId: user.id, projectId: project.id, eventType: "Project Edited", message: `${project.startupName} was updated.` });
+  await ActivityRepository.create({
+    userId: user.id,
+    projectId: project.id,
+    eventType: "Project Edited",
+    message: `${project.startupName} was updated.`,
+  });
   refreshProjects(project.id);
 
   return {
@@ -155,7 +217,10 @@ export async function restoreProject(projectId: string): Promise<ProjectActionSt
   return { ok: true, message: "Project restored.", projectId: project.id };
 }
 
-export async function archiveProject(projectId: string, archived: boolean): Promise<ProjectActionState> {
+export async function archiveProject(
+  projectId: string,
+  archived: boolean
+): Promise<ProjectActionState> {
   const user = await requireAuth("/dashboard/projects");
   const id = projectIdSchema.safeParse(projectId);
   if (!id.success) return { ok: false, message: "Invalid project id." };
@@ -164,14 +229,27 @@ export async function archiveProject(projectId: string, archived: boolean): Prom
   if (!project) return { ok: false, message: "Project not found." };
 
   if (archived) {
-    await NotificationService.info(user.id, "Project archived", `${project.startupName} was archived.`, `/dashboard/projects/${project.id}`, { projectId: project.id });
+    await NotificationService.info(
+      user.id,
+      "Project archived",
+      `${project.startupName} was archived.`,
+      `/dashboard/projects/${project.id}`,
+      { projectId: project.id }
+    );
   }
 
   refreshProjects(project.id);
-  return { ok: true, message: archived ? "Project archived." : "Project restored from archive.", projectId: project.id };
+  return {
+    ok: true,
+    message: archived ? "Project archived." : "Project restored from archive.",
+    projectId: project.id,
+  };
 }
 
-export async function favoriteProject(projectId: string, favorite: boolean): Promise<ProjectActionState> {
+export async function favoriteProject(
+  projectId: string,
+  favorite: boolean
+): Promise<ProjectActionState> {
   const user = await requireAuth("/dashboard/projects");
   const id = projectIdSchema.safeParse(projectId);
   if (!id.success) return { ok: false, message: "Invalid project id." };
@@ -180,5 +258,9 @@ export async function favoriteProject(projectId: string, favorite: boolean): Pro
   if (!project) return { ok: false, message: "Project not found." };
 
   refreshProjects(project.id);
-  return { ok: true, message: favorite ? "Project added to favorites." : "Project removed from favorites.", projectId: project.id };
+  return {
+    ok: true,
+    message: favorite ? "Project added to favorites." : "Project removed from favorites.",
+    projectId: project.id,
+  };
 }

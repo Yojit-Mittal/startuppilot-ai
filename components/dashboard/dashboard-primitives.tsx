@@ -1,11 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, ChevronRight, Inbox, Search } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Inbox } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DashboardUser } from "./types";
 
@@ -34,10 +33,10 @@ export function StatsCard({ label, value, detail, icon: Icon, trend, tone = "pri
   return <Card className="border-border/70 bg-card/80 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"><CardContent className="p-5"><div className="flex items-start justify-between gap-3"><div className={cn("flex h-10 w-10 items-center justify-center rounded-xl", tones[tone])}><Icon className="h-5 w-5" /></div>{trend && <Badge variant="outline" className="border-emerald-500/20 bg-emerald-500/5 text-[11px] text-emerald-600">{trend}</Badge>}</div><p className="mt-5 text-xs font-medium text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p><p className="mt-1 text-xs text-muted-foreground">{detail}</p></CardContent></Card>;
 }
 
-export function QuickActionCard({ title, description, icon: Icon, href, disabled }: { title: string; description: string; icon: LucideIcon; href?: string; disabled?: boolean }) {
+export function QuickActionCard({ title, description, icon: Icon, href }: { title: string; description: string; icon: LucideIcon; href: string }) {
   const content = <><div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-4 w-4" /></div><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p></div><ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></>;
-  const className = "group flex items-start gap-3 rounded-xl border border-border/70 bg-card/80 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60";
-  return href && !disabled ? <Link href={href} className={className}>{content}</Link> : <button type="button" disabled={disabled} className={className}>{content}</button>;
+  const className = "group flex items-start gap-3 rounded-xl border border-border/70 bg-card/80 p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md";
+  return <Link href={href} className={className}>{content}</Link>;
 }
 
 export function ProfileCard({ user, action }: { user: DashboardUser; action?: React.ReactNode }) {
@@ -52,7 +51,5 @@ export function NotificationCard({ title, description, time, unread, icon: Icon 
 export function EmptyState({ title, description, icon: Icon = Inbox, action }: { title: string; description: string; icon?: LucideIcon; action?: React.ReactNode }) {
   return <div className="flex min-h-[260px] flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/10 p-8 text-center"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground"><Icon className="h-5 w-5" /></div><h2 className="mt-4 text-sm font-semibold">{title}</h2><p className="mt-2 max-w-sm text-xs leading-5 text-muted-foreground">{description}</p>{action && <div className="mt-5">{action}</div>}</div>;
 }
-
-export function SearchBar({ placeholder = "Search", className }: { placeholder?: string; className?: string }) { return <div className={cn("relative w-full", className)}><Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label={placeholder} placeholder={placeholder} className="h-9 bg-background pl-9" /></div>; }
 
 export function LoadingCard() { return <Card className="border-border/70"><CardContent className="space-y-4 p-5"><div className="flex items-center gap-3"><Skeleton className="h-9 w-9 rounded-lg" /><Skeleton className="h-4 w-32" /></div><Skeleton className="h-8 w-24" /><Skeleton className="h-3 w-40" /></CardContent></Card>; }

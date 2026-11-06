@@ -91,7 +91,9 @@ export class WorkerService {
             startedAt: null,
             failedAt: null,
             completedAt: null,
-            errorMessage: message,
+            // Keep the last error in worker metadata while the job is still
+            // retrying. A queued job should not appear as a terminal failure.
+            errorMessage: null,
             metadata: nextMetadata,
           });
           LoggingService.warn('error', 'Background job queued for retry', { jobId: job.id, jobType: job.jobType, attempt, maxAttempts: MAX_JOB_ATTEMPTS, error: message });
