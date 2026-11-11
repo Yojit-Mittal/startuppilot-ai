@@ -35,17 +35,17 @@ export function Features() {
   };
 
   const cardVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' as const } },
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: 'easeOut' as const } },
   };
 
   return (
-    <section id="features" className="py-24 lg:py-32 relative overflow-hidden">
+    <section id="features" className="py-24 lg:py-32 relative overflow-hidden bg-slate-950 text-gray-100">
       <div className="container mx-auto px-4 md:px-6">
         <SectionHeader
-          eyebrow="Features"
+          eyebrow="Architecture & Engine"
           title="Everything You Need to Validate"
-          description="A complete suite of AI-powered tools designed specifically for founders to validate, refine, and launch their startup ideas faster."
+          description="A rigorous suite of AI-driven tools built for founders to stress-test hypotheses, analyze market moats, and execute with clarity."
           align="center"
         />
 
@@ -53,7 +53,7 @@ export function Features() {
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
-          viewport={{ once: true, margin: '-100px' }}
+          viewport={{ once: true, margin: '-80px' }}
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-16 max-w-6xl mx-auto"
         >
           {FEATURES.map((feature, i) => {
@@ -63,20 +63,18 @@ export function Features() {
               <motion.div
                 key={i}
                 variants={cardVariants}
-                className="group glass rounded-2xl p-8 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 relative overflow-hidden"
+                className="group relative rounded-xl border border-gray-800 bg-gray-900/60 p-7 transition-all duration-200 hover:bg-gray-900/90 hover:border-violet-500/40 hover:shadow-xl hover:shadow-black/50"
               >
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl -mr-16 -mt-16 transition-opacity group-hover:opacity-100 opacity-0" />
-
                 <div className="relative z-10">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/15 transition-colors">
-                    <Icon className="w-6 h-6 text-primary" />
+                  <div className="w-11 h-11 rounded-lg bg-gray-950 border border-gray-800 flex items-center justify-center mb-5 text-violet-400 group-hover:border-violet-500/40 transition-colors">
+                    <Icon className="w-5 h-5" />
                   </div>
 
-                  <h3 className="text-xl font-semibold text-foreground mb-3">
+                  <h3 className="text-lg font-semibold text-gray-100 mb-2.5">
                     {feature.title}
                   </h3>
 
-                  <p className="text-muted-foreground leading-relaxed">
+                  <p className="text-sm text-gray-400 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>

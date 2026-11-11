@@ -7,39 +7,178 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { AuthCard, FieldError } from "@/components/auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { MatrixLoader } from "@/components/ui/matrix-loader";
 import { loginAction } from "@/app/auth/actions";
 import { getSafePostAuthPath } from "@/lib/auth/redirects";
 import { loginSchema, type LoginInput } from "@/lib/auth/validation";
 
-export function LoginForm({ nextPath = "/dashboard", initialError, initialMessage }: { nextPath?: string; initialError?: string; initialMessage?: string }) {
+export function LoginForm({
+  nextPath = "/dashboard",
+  initialError,
+  initialMessage,
+}: {
+  nextPath?: string;
+  initialError?: string;
+  initialMessage?: string;
+}) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState(initialError);
   const [serverMessage, setServerMessage] = useState(initialMessage);
-  const { register, setError, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginInput>({ resolver: zodResolver(loginSchema), defaultValues: { rememberMe: true } });
+
+  const {
+    register,
+    setError,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { rememberMe: true },
+  });
 
   async function onSubmit(values: LoginInput) {
-    setServerError(undefined); setServerMessage(undefined);
+    setServerError(undefined);
+    setServerMessage(undefined);
     const result = await loginAction(values);
+
     if (!result.success) {
-      Object.entries(result.fieldErrors ?? {}).forEach(([field, message]) => setError(field as keyof LoginInput, { type: "server", message }));
+      Object.entries(result.fieldErrors ?? {}).forEach(([field, message]) =>
+        setError(field as keyof LoginInput, { type: "server", message })
+      );
       setServerError(result.message ?? "Please check the highlighted fields.");
       return;
     }
+
     router.replace(getSafePostAuthPath(nextPath));
     router.refresh();
   }
 
-  return <AuthCard title="Welcome back" description="Sign in to continue building your next big idea."><form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-    {serverError && <div role="alert" className="rounded-lg border border-rose-400/20 bg-rose-400/10 px-3 py-2.5 text-sm text-rose-200">{serverError}</div>}
-    {serverMessage && <div role="status" className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-200">{serverMessage}</div>}
-    <div><Label htmlFor="login-email" className="text-white/75">Email address</Label><div className="relative mt-1.5"><Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-white/35" /><Input id="login-email" type="email" autoComplete="email" placeholder="you@company.com" className="border-white/15 bg-white/[0.06] pl-9 text-white placeholder:text-white/30" error={!!errors.email} {...register("email")} /></div><FieldError message={errors.email?.message} /></div>
-    <div><div className="flex items-center justify-between"><Label htmlFor="login-password" className="text-white/75">Password</Label><Link href="/forgot-password" className="text-xs text-indigo-300 transition hover:text-indigo-200">Forgot password?</Link></div><div className="relative mt-1.5"><LockKeyhole className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-white/35" /><Input id="login-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Your password" className="border-white/15 bg-white/[0.06] pl-9 pr-10 text-white placeholder:text-white/30" error={!!errors.password} {...register("password")} /><button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-2 top-1.5 rounded p-1 text-white/40 hover:text-white" aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div><FieldError message={errors.password?.message} /></div>
-    <label className="flex cursor-pointer items-center gap-2 text-xs text-white/55"><input type="checkbox" className="h-4 w-4 rounded border-white/20 bg-white/10 accent-indigo-500" {...register("rememberMe")} />Remember me</label>
-    <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>Sign in</Button>
-    <p className="pt-1 text-center text-sm text-white/50">New to StartupPilot? <Link href="/signup" className="font-medium text-indigo-300 hover:text-indigo-200">Create an account</Link></p>
-  </form></AuthCard>;
+  return (
+    <AuthCard
+      title="Welcome back"
+      description="Sign in to your workspace to continue building and validating."
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        {serverError && (
+          <div
+            role="alert"
+            className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-200"
+          >
+            {serverError}
+          </div>
+        )}
+
+        {serverMessage && (
+          <div
+            role="status"
+            className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-200"
+          >
+            {serverMessage}
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="login-email"
+            className="block text-sm font-medium text-gray-300 mb-1.5"
+          >
+            Email address
+          </label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-500" />
+            <input
+              id="login-email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@company.com"
+              className={`w-full rounded-md border ${
+                errors.email ? "border-rose-500" : "border-gray-700"
+              } bg-gray-900 px-3.5 py-2.5 pl-9 text-sm text-gray-100 placeholder:text-gray-500 outline-none transition-colors focus:border-violet-400 focus:ring-1 focus:ring-violet-400`}
+              {...register("email")}
+            />
+          </div>
+          <FieldError message={errors.email?.message} />
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium text-gray-300"
+            >
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs text-gray-400 transition hover:text-violet-300 hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative">
+            <LockKeyhole className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-500" />
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              className={`w-full rounded-md border ${
+                errors.password ? "border-rose-500" : "border-gray-700"
+              } bg-gray-900 px-3.5 py-2.5 pl-9 pr-10 text-sm text-gray-100 placeholder:text-gray-500 outline-none transition-colors focus:border-violet-400 focus:ring-1 focus:ring-violet-400`}
+              {...register("password")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-2.5 top-2.5 rounded p-1 text-gray-500 hover:text-gray-200"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          <FieldError message={errors.password?.message} />
+        </div>
+
+        <div className="flex items-center justify-between pt-1">
+          <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-400">
+            <input
+              type="checkbox"
+              className="h-4 w-4 rounded border-gray-700 bg-gray-900 accent-violet-400"
+              {...register("rememberMe")}
+            />
+            Remember me
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="w-full flex items-center justify-center gap-2 rounded-md bg-violet-400 px-4 py-2.5 text-sm font-semibold text-gray-950 transition hover:bg-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:ring-offset-2 focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed shadow-md shadow-violet-500/10 active:scale-[0.99]"
+        >
+          {isSubmitting ? (
+            <div className="flex items-center gap-2">
+              <MatrixLoader size="sm" variant="violet" />
+              <span>Signing in...</span>
+            </div>
+          ) : (
+            "Sign in"
+          )}
+        </button>
+
+        <div className="flex items-center pt-2">
+          <div className="h-px flex-1 bg-gray-800" />
+        </div>
+
+        <p className="text-center text-sm text-gray-400">
+          New to StartupPilot?{" "}
+          <Link
+            href="/signup"
+            className="font-medium text-violet-400 hover:text-violet-300 hover:underline"
+          >
+            Create an account
+          </Link>
+        </p>
+      </form>
+    </AuthCard>
+  );
 }

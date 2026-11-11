@@ -14,18 +14,18 @@ const iconMap: Record<string, LucideIcon> = {
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="py-24 lg:py-32 bg-secondary/30 relative">
+    <section id="how-it-works" className="py-24 lg:py-32 bg-slate-950 text-gray-100 relative border-t border-gray-900">
       <div className="container mx-auto px-4 md:px-6">
         <SectionHeader
-          eyebrow="How It Works"
-          title="Three Simple Steps to Validate Your Idea"
+          eyebrow="Workflow"
+          title="Three Steps to Validate Your Idea"
           description="Go from rough concept to actionable roadmap in less time than it takes to drink a cup of coffee."
           align="center"
         />
 
         <div className="mt-20 max-w-5xl mx-auto relative">
-          {/* Connecting Line (Desktop) */}
-          <div className="hidden md:block absolute top-12 left-[10%] right-[10%] h-0.5 bg-gradient-to-r from-border via-primary/30 to-border" />
+          {/* Subtle Connecting Line (Desktop) */}
+          <div className="hidden md:block absolute top-12 left-[12%] right-[12%] h-px bg-gradient-to-r from-gray-800 via-violet-500/30 to-gray-800" />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 relative z-10">
             {HOW_IT_WORKS_STEPS.map((step, i) => {
@@ -37,29 +37,25 @@ export function HowItWorks() {
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-50px' }}
-                  transition={{ duration: 0.5, delay: i * 0.2 }}
+                  transition={{ duration: 0.45, delay: i * 0.15 }}
                   className="flex flex-col items-center text-center relative"
                 >
-                  <div className="w-24 h-24 rounded-full bg-background border-2 border-primary/20 shadow-xl flex items-center justify-center mb-8 relative">
-                    <div
-                      className="absolute inset-0 bg-primary/10 rounded-full animate-pulse-soft"
-                      style={{ animationDelay: `${i * 0.5}s` }}
-                    />
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-primary to-primary/80 flex items-center justify-center text-primary-foreground shadow-inner">
-                      <Icon className="w-6 h-6" />
+                  <div className="w-20 h-20 rounded-2xl bg-gray-900 border border-gray-800 flex items-center justify-center mb-6 relative group transition-colors hover:border-violet-500/40">
+                    <div className="w-12 h-12 rounded-xl bg-gray-950 border border-gray-800 flex items-center justify-center text-violet-400 shadow-inner">
+                      <Icon className="w-5 h-5" />
                     </div>
 
-                    {/* Number Badge */}
-                    <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-background border border-border flex items-center justify-center text-sm font-bold shadow-sm">
+                    {/* Step Number Badge */}
+                    <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-violet-400 text-gray-950 flex items-center justify-center text-xs font-bold shadow-md shadow-violet-500/20 font-mono">
                       {step.step}
                     </div>
                   </div>
 
-                  <h3 className="text-xl font-bold text-foreground mb-4">
+                  <h3 className="text-lg font-semibold text-gray-100 mb-2">
                     {step.title}
                   </h3>
 
-                  <p className="text-muted-foreground leading-relaxed max-w-sm">
+                  <p className="text-sm text-gray-400 leading-relaxed max-w-xs">
                     {step.description}
                   </p>
                 </motion.div>

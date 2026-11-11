@@ -1,5 +1,26 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-export function AuthCard({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
-  return <Card glass className="border-white/15 bg-white/[0.08] text-white shadow-2xl shadow-indigo-950/30 backdrop-blur-2xl"><CardHeader className="space-y-2 pb-5"><CardTitle className="text-2xl tracking-tight text-white">{title}</CardTitle><CardDescription className="text-sm leading-relaxed text-white/55">{description}</CardDescription></CardHeader><CardContent>{children}</CardContent></Card>;
+export interface AuthCardProps {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function AuthCard({ title, description, children, className }: AuthCardProps) {
+  return (
+    <div
+      className={cn(
+        "w-full rounded-xl bg-gray-900 border border-gray-800 p-6 sm:p-8 text-gray-100 shadow-2xl shadow-black/60 transition-all",
+        className
+      )}
+    >
+      <div className="mb-6 text-center sm:text-left">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-100">{title}</h1>
+        <p className="mt-1.5 text-sm text-gray-400 leading-relaxed">{description}</p>
+      </div>
+      <div>{children}</div>
+    </div>
+  );
 }
