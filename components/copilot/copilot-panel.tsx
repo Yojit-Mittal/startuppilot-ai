@@ -122,7 +122,7 @@ export function CopilotPanel({
   });
 
   const send = useMutation({
-    mutationFn: (content: string) => sendMessage(projectId, { conversationId: active?.id, content }),
+    mutationFn: (content: string) => sendMessage(projectId, { conversationId: active?.id === 'pending' ? undefined : active?.id, content }),
     onMutate: (content) => {
       const runId = runIdRef.current;
       setError(null);
@@ -136,29 +136,50 @@ export function CopilotPanel({
         tokens: Math.ceil(content.length / 4),
         createdAt: new Date().toISOString(),
       };
-      setActive((current) => current ? { ...current, messages: [...current.messages, optimisticUser] } : current);
+      setActive((current) =>
+        current
+          ? { ...current, messages: [...current.messages, optimisticUser] }
+          : { ...emptyConversation('pending'), projectId, messages: [optimisticUser] }
+      );
       setInput('');
       return { runId };
     },
     onSuccess: async (result, _content, context) => {
       if (context && cancelledRunRef.current === context.runId) return;
       if (!result.success) {
+        setActive((current) => {
+          if (!current) return current;
+          const remaining = current.messages.filter((message) => !message.id.startsWith('local-'));
+          return current.id === 'pending' && remaining.length === 0 ? null : { ...current, messages: remaining };
+        });
         setError(result.error);
         return;
       }
 
       setActive((current) => {
-        const base = current?.id === result.conversationId ? current : { ...emptyConversation(result.conversationId), messages: current?.messages ?? [] };
+        const base = current?.id === result.conversationId ? current : { ...emptyConversation(result.conversationId), projectId, messages: current?.messages ?? [] };
         const withoutDuplicateAssistant = base.messages.filter((message) => message.id !== result.assistantMessage.id);
+        const hasLocal = withoutDuplicateAssistant.some((message) => message.id.startsWith('local-'));
+        const nextMessages = hasLocal
+          ? withoutDuplicateAssistant.map((message) => message.id.startsWith('local-') ? result.userMessage : message)
+          : [...withoutDuplicateAssistant, result.userMessage];
         return {
           ...base,
           id: result.conversationId,
-          messages: withoutDuplicateAssistant.map((message) => message.id.startsWith('local-') ? result.userMessage : message),
+          messages: nextMessages,
         };
       });
 
       await revealAssistantMessage(result.assistantMessage, () => !context || cancelledRunRef.current !== context.runId);
       setItems((current) => upsertSummary(current, result.conversationId, result.userMessage.content));
+    },
+    onError: (err) => {
+      setActive((current) => {
+        if (!current) return current;
+        const remaining = current.messages.filter((message) => !message.id.startsWith('local-'));
+        return current.id === 'pending' && remaining.length === 0 ? null : { ...current, messages: remaining };
+      });
+      setError(err instanceof Error ? err.message : 'Failed to send message');
     },
   });
 

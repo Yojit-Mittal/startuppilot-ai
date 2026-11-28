@@ -5,28 +5,18 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  ArrowRight,
-  Brain,
-  CheckCircle2,
   Clock3,
   Compass,
   FileSpreadsheet,
   Globe,
-  Globe2,
-  HelpCircle,
-  Info,
   Lightbulb,
-  LineChart,
   Loader2,
   Pencil,
   Plus,
-  RotateCcw,
   Save,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   Target,
-  Trash2,
   TrendingDown,
   TrendingUp,
   Undo2,
@@ -36,23 +26,20 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { formatProjectDate } from "@/lib/projects/utils";
 
 import {
   updateStrategyFrameworkAction,
   restoreStrategyVersionAction,
-  deleteStrategyVersionAction,
 } from "@/app/dashboard/projects/[id]/strategy/actions";
 import { createJob } from "@/app/dashboard/jobs/actions";
 
 import {
-  SWOT_SECTIONS,
-  BMC_SECTIONS,
   PESTEL_SECTIONS,
   type StrategyFramework,
 } from "@/lib/strategy/constants";
@@ -104,10 +91,7 @@ export function StrategyPanel({
   return (
     <div className="space-y-6">
       <StrategyToolbar
-        projectId={projectId}
         analysis={analysis}
-        versionHistory={versionHistory}
-        currentVersion={currentVersion}
         isGenerating={generateMutation.isPending}
         onGenerate={() => generateMutation.mutate()}
         errorMessage={errorMessage}
@@ -145,10 +129,7 @@ export function StrategyPanel({
 // ── Toolbar ──────────────────────────────────────────────────────────────────
 
 function StrategyToolbar({
-  projectId,
   analysis,
-  versionHistory,
-  currentVersion,
   isGenerating,
   onGenerate,
   errorMessage,
@@ -156,10 +137,7 @@ function StrategyToolbar({
   activeTab,
   onTabChange,
 }: {
-  projectId: string;
   analysis: SerializedStrategicAnalysis | null;
-  versionHistory: { analysisVersion: number; createdAt: string; generatedByAI: boolean }[];
-  currentVersion: number | undefined;
   isGenerating: boolean;
   onGenerate: () => void;
   errorMessage: string | null;
@@ -690,6 +668,15 @@ export function PESTELCard({ pestel, projectId }: { pestel: SerializedPESTEL; pr
 
 // ── Reusable Inline Editors ──────────────────────────────────────────────────
 
+const BULLET_COLORS: Record<string, string> = {
+  emerald: "bg-emerald-500/70",
+  amber: "bg-amber-500/70",
+  blue: "bg-blue-500/70",
+  rose: "bg-rose-500/70",
+  red: "bg-red-500/70",
+  violet: "bg-violet-500/70",
+};
+
 function EditableList({
   items: initialItems,
   projectId,
@@ -709,6 +696,12 @@ function EditableList({
   const [isEditing, setIsEditing] = useState(false);
   const [newItemText, setNewItemText] = useState("");
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!isEditing) {
+      setItems(initialItems);
+    }
+  }, [entityId, initialItems, isEditing]);
 
   const updateMutation = useMutation({
     mutationFn: (updatedItems: string[]) =>
@@ -760,7 +753,7 @@ function EditableList({
         <ul className="space-y-1.5">
           {items.map((item, i) => (
             <li key={i} className="text-xs leading-relaxed flex items-start gap-2 text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-foreground/40 mt-1.5 shrink-0" />
+              <span className={cn("h-1.5 w-1.5 rounded-full mt-1.5 shrink-0", BULLET_COLORS[bulletColor] ?? "bg-foreground/40")} />
               <span>{item}</span>
             </li>
           ))}
@@ -826,6 +819,12 @@ function EditableText({
   const [value, setValue] = useState(initialValue);
   const [isEditing, setIsEditing] = useState(false);
   const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!isEditing) {
+      setValue(initialValue);
+    }
+  }, [entityId, initialValue, isEditing]);
 
   const updateMutation = useMutation({
     mutationFn: (text: string) =>

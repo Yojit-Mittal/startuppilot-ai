@@ -12,6 +12,10 @@ export function TopologicalBackground({
   showVignette = true,
   ...props
 }: TopologicalBackgroundProps) {
+  const rawId = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const octave1Id = `octave1-${rawId}`;
+  const octave2Id = `octave2-${rawId}`;
+
   return (
     <div
       aria-hidden="true"
@@ -24,7 +28,7 @@ export function TopologicalBackground({
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <filter id="octave1" x="0%" y="0%" width="100%" height="100%">
+          <filter id={octave1Id} x="0%" y="0%" width="100%" height="100%">
             <feTurbulence
               type="fractalNoise"
               baseFrequency="0.015 0.015"
@@ -39,7 +43,7 @@ export function TopologicalBackground({
               yChannelSelector="G"
             />
           </filter>
-          <filter id="octave2" x="0%" y="0%" width="100%" height="100%">
+          <filter id={octave2Id} x="0%" y="0%" width="100%" height="100%">
             <feTurbulence
               type="turbulence"
               baseFrequency="0.025 0.025"
@@ -58,10 +62,16 @@ export function TopologicalBackground({
       </svg>
 
       {/* Layer 1: Topological Island */}
-      <div className="topo-island" />
+      <div
+        className="topo-island"
+        style={{ filter: `url(#${octave1Id}) brightness(1.8) contrast(1.2)` }}
+      />
 
       {/* Layer 2: Secondary Offset Wave */}
-      <div className="topo-islandt" />
+      <div
+        className="topo-islandt"
+        style={{ filter: `url(#${octave2Id}) brightness(1.8) contrast(1.2)` }}
+      />
 
       {/* Dark vignette mask for subtle depth */}
       {showVignette && (

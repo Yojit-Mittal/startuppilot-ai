@@ -6,6 +6,7 @@ export interface SectionHeaderProps extends React.HTMLAttributes<HTMLDivElement>
   description?: string
   eyebrow?: string
   align?: "left" | "center"
+  tone?: "default" | "dark"
 }
 
 export function SectionHeader({
@@ -13,9 +14,12 @@ export function SectionHeader({
   description,
   eyebrow,
   align = "center",
+  tone = "default",
   className,
   ...props
 }: SectionHeaderProps) {
+  const isDark = tone === "dark"
+
   return (
     <div
       className={cn(
@@ -26,15 +30,30 @@ export function SectionHeader({
       {...props}
     >
       {eyebrow && (
-        <span className="text-sm font-medium text-primary tracking-wider uppercase">
+        <span
+          className={cn(
+            "text-sm font-medium tracking-wider uppercase",
+            isDark ? "text-violet-400" : "text-primary"
+          )}
+        >
           {eyebrow}
         </span>
       )}
-      <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
+      <h2
+        className={cn(
+          "text-3xl md:text-4xl font-bold tracking-tight",
+          isDark ? "text-gray-100" : "text-foreground"
+        )}
+      >
         {title}
       </h2>
       {description && (
-        <p className="max-w-[750px] text-lg text-muted-foreground mt-2">
+        <p
+          className={cn(
+            "max-w-[750px] text-lg mt-2",
+            isDark ? "text-gray-400" : "text-muted-foreground"
+          )}
+        >
           {description}
         </p>
       )}

@@ -37,9 +37,14 @@ export async function generateStrategyAnalysisAction(projectId: string) {
   }
 }
 
+function sanitizeFrameworkPatch(data: Record<string, unknown>) {
+  const blocked = new Set(["id", "strategicAnalysisId", "createdAt", "updatedAt"]);
+  return Object.fromEntries(Object.entries(data).filter(([key]) => !blocked.has(key)));
+}
+
 export async function getStrategyAnalysis(projectId: string, version?: number) {
   try {
-    await verifyProjectAccess(projectId, "WRITE");
+    await verifyProjectAccess(projectId, "READ");
     const analysis = version
       ? await StrategyRepository.getAnalysisByVersion(projectId, version)
       : await StrategyRepository.getLatestAnalysis(projectId);
@@ -54,7 +59,7 @@ export async function getStrategyAnalysis(projectId: string, version?: number) {
 
 export async function getStrategyVersionHistory(projectId: string) {
   try {
-    await verifyProjectAccess(projectId, "WRITE");
+    await verifyProjectAccess(projectId, "READ");
     const history = await StrategyRepository.getVersionHistory(projectId);
     return history.map((h) => ({
       analysisVersion: h.analysisVersion,
@@ -75,19 +80,20 @@ export async function updateStrategyFrameworkAction(
 ) {
   try {
     await verifyProjectAccess(projectId, "WRITE");
+    const safeData = sanitizeFrameworkPatch(data);
 
     switch (framework) {
       case "swot":
-        await StrategyRepository.updateSwot(entityId, data as Prisma.SWOTAnalysisUpdateInput);
+        await StrategyRepository.updateSwot(projectId, entityId, safeData as Prisma.SWOTAnalysisUpdateInput);
         break;
       case "businessModel":
-        await StrategyRepository.updateBusinessModel(entityId, data as Prisma.BusinessModelCanvasUpdateInput);
+        await StrategyRepository.updateBusinessModel(projectId, entityId, safeData as Prisma.BusinessModelCanvasUpdateInput);
         break;
       case "porterForces":
-        await StrategyRepository.updatePorterForces(entityId, data as Prisma.PortersFiveForcesUpdateInput);
+        await StrategyRepository.updatePorterForces(projectId, entityId, safeData as Prisma.PortersFiveForcesUpdateInput);
         break;
       case "pestel":
-        await StrategyRepository.updatePestel(entityId, data as Prisma.PESTELAnalysisUpdateInput);
+        await StrategyRepository.updatePestel(projectId, entityId, safeData as Prisma.PESTELAnalysisUpdateInput);
         break;
       default:
         throw new Error(`Unknown framework: ${framework}`);
@@ -104,7 +110,7 @@ export async function updateStrategyFrameworkAction(
 
 export async function restoreStrategyVersionAction(projectId: string, version: number) {
   try {
-    await verifyProjectAccess(projectId);
+    await verifyProjectAccess(projectId, "WRITE");
 
     await StrategyVersionManager.restoreVersion(projectId, version);
 
@@ -119,7 +125,7 @@ export async function restoreStrategyVersionAction(projectId: string, version: n
 
 export async function deleteStrategyVersionAction(projectId: string, version: number) {
   try {
-    await verifyProjectAccess(projectId);
+    await verifyProjectAccess(projectId, "WRITE");
 
     await StrategyVersionManager.deleteVersion(projectId, version);
 

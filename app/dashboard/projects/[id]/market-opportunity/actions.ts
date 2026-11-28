@@ -30,23 +30,36 @@ export async function generateMarketOpportunityAction(projectId: string) {
   }
 }
 
+function sanitizeMOPatch(data: Record<string, unknown>) {
+  const blocked = new Set(['id', 'analysisId', 'createdAt', 'updatedAt']);
+  return Object.fromEntries(Object.entries(data).filter(([key]) => !blocked.has(key)));
+}
+
 export async function getMarketOpportunityAnalysis(projectId: string, version?: number) {
-  await verifyProjectAccess(projectId);
-  const analysis = version 
-    ? await MarketOpportunityRepository.getAnalysisByVersion(projectId, version)
-    : await MarketOpportunityRepository.getLatestAnalysis(projectId);
-  
-  return analysis ? serializeMarketOpportunityAnalysis(analysis) : null;
+  try {
+    await verifyProjectAccess(projectId);
+    const analysis = version 
+      ? await MarketOpportunityRepository.getAnalysisByVersion(projectId, version)
+      : await MarketOpportunityRepository.getLatestAnalysis(projectId);
+    
+    return analysis ? serializeMarketOpportunityAnalysis(analysis) : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getMarketOpportunityVersionHistory(projectId: string) {
-  await verifyProjectAccess(projectId);
-  const history = await MarketOpportunityRepository.getVersionHistory(projectId);
-  return history.map(h => ({
-    analysisVersion: h.analysisVersion,
-    createdAt: h.createdAt.toISOString(),
-    generatedByAI: h.generatedByAI,
-  }));
+  try {
+    await verifyProjectAccess(projectId);
+    const history = await MarketOpportunityRepository.getVersionHistory(projectId);
+    return history.map(h => ({
+      analysisVersion: h.analysisVersion,
+      createdAt: h.createdAt.toISOString(),
+      generatedByAI: h.generatedByAI,
+    }));
+  } catch {
+    return [];
+  }
 }
 
 export async function updateMarketOpportunityFrameworkAction(
@@ -57,15 +70,16 @@ export async function updateMarketOpportunityFrameworkAction(
 ) {
   try {
     await verifyProjectAccess(projectId, 'WRITE');
+    const safeData = sanitizeMOPatch(data);
     switch (framework) {
       case 'market':
-        await MarketOpportunityRepository.updateMarketOpportunity(entityId, data as Prisma.MarketOpportunityUpdateInput);
+        await MarketOpportunityRepository.updateMarketOpportunity(projectId, entityId, safeData as Prisma.MarketOpportunityUpdateInput);
         break;
       case 'gtm':
-        await MarketOpportunityRepository.updateGoToMarket(entityId, data as Prisma.GoToMarketStrategyUpdateInput);
+        await MarketOpportunityRepository.updateGoToMarket(projectId, entityId, safeData as Prisma.GoToMarketStrategyUpdateInput);
         break;
       case 'investor':
-        await MarketOpportunityRepository.updateInvestorReadiness(entityId, data as Prisma.InvestorReadinessUpdateInput);
+        await MarketOpportunityRepository.updateInvestorReadiness(projectId, entityId, safeData as Prisma.InvestorReadinessUpdateInput);
         break;
     }
     await refreshHealthAfterMutation(projectId);

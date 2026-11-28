@@ -19,6 +19,7 @@ export function FAQ() {
           title="Frequently Asked Questions"
           description="Everything you need to know about StartupPilot AI and early-stage validation."
           align="center"
+          tone="dark"
         />
 
         <div className="mt-12 rounded-xl border border-gray-800 bg-gray-900/60 p-6 md:p-8">

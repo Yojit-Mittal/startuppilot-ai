@@ -589,15 +589,17 @@ export function PersonaEditor({
     onError: () => setSaveState("error"),
   });
 
+  const { mutate: savePersona } = saveMutation;
+
   // Debounced auto-save
   useEffect(() => {
     if (!isDirty) return;
     setSaveState("dirty");
     autoSaveRef.current = setTimeout(() => {
-      saveMutation.mutate(values);
+      savePersona(values);
     }, 1200);
     return () => clearTimeout(autoSaveRef.current);
-  }, [values, isDirty]);
+  }, [values, isDirty, savePersona]);
 
   function set(field: keyof PersonaUpdateValues, value: string) {
     setValues((prev) => ({ ...prev, [field]: value }));

@@ -90,7 +90,7 @@ export async function deleteReport(projectId: string, reportId: string) {
 }
 
 function serializeReport<T extends { generatedAt: Date; createdAt: Date; updatedAt: Date; snapshot?: unknown }>(report: T) {
-  const { snapshot: _snapshot, ...rest } = report;
+  const rest = Object.fromEntries(Object.entries(report).filter(([key]) => key !== 'snapshot')) as Omit<T, 'snapshot'>;
   return {
     ...rest,
     generatedAt: report.generatedAt.toISOString(),

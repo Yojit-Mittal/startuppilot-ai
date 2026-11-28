@@ -106,7 +106,7 @@ export function Navbar() {
                 </Link>
               ))}
               <div className="flex flex-col gap-3 mt-4">
-                <Button asChild variant="outline" className="w-full border-gray-800 text-gray-200">
+                <Button asChild variant="outline" className="w-full border-gray-800 bg-gray-900/80 text-gray-200 hover:bg-gray-800 hover:text-white">
                   <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
                     Sign In
                   </Link>

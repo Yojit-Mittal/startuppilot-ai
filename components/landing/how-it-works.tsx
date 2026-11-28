@@ -21,6 +21,7 @@ export function HowItWorks() {
           title="Three Steps to Validate Your Idea"
           description="Go from rough concept to actionable roadmap in less time than it takes to drink a cup of coffee."
           align="center"
+          tone="dark"
         />
 
         <div className="mt-20 max-w-5xl mx-auto relative">

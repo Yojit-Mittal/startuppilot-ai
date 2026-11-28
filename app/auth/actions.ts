@@ -49,6 +49,9 @@ export async function signupAction(input: unknown): Promise<AuthActionResult> {
       },
     });
     if (error) return { success: false, message: getAuthErrorMessage(error) };
+    if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      return { success: false, message: "An account with this email already exists. Try signing in." };
+    }
     await syncAuthUser(data.user);
     revalidatePath("/", "layout");
     return {

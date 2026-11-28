@@ -7,7 +7,6 @@ import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
 import {
   AlertTriangle,
-  Calendar,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -23,7 +22,6 @@ import {
   Trash2,
   GitCompareArrows,
   Undo2,
-  X,
   Zap,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -42,7 +40,6 @@ import { cn } from '@/lib/utils';
 import { formatProjectDate } from '@/lib/projects/utils';
 import {
   updateTaskAction,
-  updatePhaseAction,
   restoreRoadmapVersionAction,
   deleteRoadmapVersionAction,
   reorderRoadmapTasksAction,

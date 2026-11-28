@@ -47,7 +47,7 @@ export async function getRoadmap(projectId: string, version?: number) {
       roadmap = await RoadmapRepository.getLatestRoadmap(projectId);
     }
     return roadmap ? serializeRoadmap(roadmap) : null;
-  } catch (error) {
+  } catch {
     return null;
   }
 }
@@ -61,7 +61,7 @@ export async function getRoadmapVersionHistory(projectId: string) {
       createdAt: h.createdAt.toISOString(),
       generatedByAI: h.generatedByAI,
     }));
-  } catch (error) {
+  } catch {
     return [];
   }
 }
@@ -76,7 +76,7 @@ export async function updateTaskAction(projectId: string, taskId: string, data: 
     await refreshHealthAfterMutation(projectId);
     revalidatePath(`/dashboard/projects/${projectId}`);
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Failed to update task' };
   }
 }
@@ -91,7 +91,7 @@ export async function updatePhaseAction(projectId: string, phaseId: string, data
     await refreshHealthAfterMutation(projectId);
     revalidatePath(`/dashboard/projects/${projectId}`);
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Failed to update phase' };
   }
 }
@@ -139,7 +139,7 @@ export async function restoreRoadmapVersionAction(projectId: string, version: nu
     await refreshHealthAfterMutation(projectId);
     revalidatePath(`/dashboard/projects/${projectId}`);
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Failed to restore version' };
   }
 }
@@ -151,7 +151,7 @@ export async function deleteRoadmapVersionAction(projectId: string, version: num
     await refreshHealthAfterMutation(projectId);
     revalidatePath(`/dashboard/projects/${projectId}`);
     return { success: true };
-  } catch (error) {
+  } catch {
     return { success: false, error: 'Failed to delete version' };
   }
 }

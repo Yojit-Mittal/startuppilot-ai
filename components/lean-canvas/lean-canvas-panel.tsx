@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   deleteVersion,
   restoreVersion,
-  saveLeanCanvas,
   updateLeanCanvas,
 } from "@/app/dashboard/projects/[id]/lean-canvas/actions";
 import { createJob } from "@/app/dashboard/jobs/actions";
@@ -44,7 +43,6 @@ export function LeanCanvasPanel({
   const router = useRouter();
   const queryClient = useQueryClient();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const latestVersion = history[0]?.analysisVersion;
 
   const generateMutation = useMutation({
     mutationFn: () => createJob({ projectId, jobType: "GenerateLeanCanvas" }),
@@ -250,7 +248,7 @@ export function LeanCanvasEditor({ projectId, canvas, disabled }: { projectId: s
     setLastSavedValues(next);
     setFieldErrors({});
     setSaveState("idle");
-  }, [canvas.id]);
+  }, [canvas]);
 
   const saveMutation = useMutation({
     mutationFn: (payload: LeanCanvasValues) => updateLeanCanvas(projectId, canvas.analysisVersion, payload),
@@ -269,17 +267,18 @@ export function LeanCanvasEditor({ projectId, canvas, disabled }: { projectId: s
     },
     onError: () => setSaveState("error"),
   });
+  const { mutate: saveCanvas } = saveMutation;
 
   useEffect(() => {
     if (!isDirty || disabled) return;
     setSaveState("dirty");
 
     const timeout = setTimeout(() => {
-      saveMutation.mutate(values);
+      saveCanvas(values);
     }, 1200);
 
     return () => clearTimeout(timeout);
-  }, [values, isDirty, disabled]);
+  }, [values, isDirty, disabled, saveCanvas]);
 
   function updateField(field: LeanCanvasField, value: string) {
     setValues((current) => ({ ...current, [field]: value }));

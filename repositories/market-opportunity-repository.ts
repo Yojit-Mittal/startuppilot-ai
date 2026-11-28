@@ -67,23 +67,41 @@ export class MarketOpportunityRepository {
     });
   }
 
-  static async updateMarketOpportunity(id: string, data: Prisma.MarketOpportunityUpdateInput) {
+  static async updateMarketOpportunity(projectId: string, id: string, data: Prisma.MarketOpportunityUpdateInput) {
+    const existing = await prisma.marketOpportunity.findFirst({
+      where: { id, analysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error('Market opportunity not found or access denied');
+
     return prisma.marketOpportunity.update({
-      where: { id },
+      where: { id: existing.id },
       data,
     });
   }
 
-  static async updateGoToMarket(id: string, data: Prisma.GoToMarketStrategyUpdateInput) {
+  static async updateGoToMarket(projectId: string, id: string, data: Prisma.GoToMarketStrategyUpdateInput) {
+    const existing = await prisma.goToMarketStrategy.findFirst({
+      where: { id, analysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error('Go-to-market strategy not found or access denied');
+
     return prisma.goToMarketStrategy.update({
-      where: { id },
+      where: { id: existing.id },
       data,
     });
   }
 
-  static async updateInvestorReadiness(id: string, data: Prisma.InvestorReadinessUpdateInput) {
+  static async updateInvestorReadiness(projectId: string, id: string, data: Prisma.InvestorReadinessUpdateInput) {
+    const existing = await prisma.investorReadiness.findFirst({
+      where: { id, analysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error('Investor readiness not found or access denied');
+
     return prisma.investorReadiness.update({
-      where: { id },
+      where: { id: existing.id },
       data,
     });
   }

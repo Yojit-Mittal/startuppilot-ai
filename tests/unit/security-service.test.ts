@@ -20,9 +20,10 @@ describe('SecurityService', () => {
     expect(headers['Cross-Origin-Embedder-Policy']).toBe('unsafe-none');
   });
 
-  it('rejects cross-origin unsafe requests', () => {
+  it('rejects cross-origin and malformed unsafe requests', () => {
     expect(SecurityService.isTrustedOrigin('https://app.example.com/dashboard', 'https://app.example.com')).toBe(true);
     expect(SecurityService.isTrustedOrigin('https://app.example.com/dashboard', 'https://evil.example.com')).toBe(false);
+    expect(SecurityService.isTrustedOrigin('https://app.example.com/dashboard', 'null')).toBe(false);
     expect(SecurityService.isTrustedOrigin('https://app.example.com/dashboard', null)).toBe(false);
   });
 

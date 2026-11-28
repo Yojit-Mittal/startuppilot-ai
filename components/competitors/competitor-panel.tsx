@@ -2,25 +2,18 @@
 
 import {
   AlertTriangle,
-  ArrowRight,
   BarChart,
   CheckCircle2,
   Clock3,
-  Copy,
   Globe2,
   LineChart,
   Loader2,
-  Pencil,
-  RotateCcw,
-  Save,
   Search,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Target,
-  Trash2,
   Undo2,
-  X,
   XCircle,
 } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -31,10 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import {
-  updateCompetitorAction,
-  deleteCompetitorAction,
   restoreCompetitorAnalysisVersionAction,
 } from "@/app/dashboard/projects/[id]/competitors/actions";
 import { createJob } from "@/app/dashboard/jobs/actions";
@@ -91,10 +81,7 @@ export function CompetitorPanel({
   return (
     <div className="space-y-6">
       <CompetitorToolbar
-        projectId={projectId}
         analysis={analysis}
-        versionHistory={versionHistory}
-        currentVersion={currentVersion}
         isGenerating={generateMutation.isPending}
         onGenerate={() => generateMutation.mutate()}
         errorMessage={errorMessage}
@@ -126,7 +113,7 @@ export function CompetitorPanel({
             {viewMode === "grid" ? (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredCompetitors.map((competitor) => (
-                  <CompetitorCard key={competitor.id} competitor={competitor} projectId={projectId} />
+                  <CompetitorCard key={competitor.id} competitor={competitor} />
                 ))}
               </div>
             ) : (
@@ -156,10 +143,7 @@ export function CompetitorPanel({
 // ── Components ───────────────────────────────────────────────────────────────
 
 function CompetitorToolbar({
-  projectId,
   analysis,
-  versionHistory,
-  currentVersion,
   isGenerating,
   onGenerate,
   errorMessage,
@@ -171,10 +155,7 @@ function CompetitorToolbar({
   viewMode,
   onViewModeChange,
 }: {
-  projectId: string;
   analysis: SerializedCompetitorAnalysis | null;
-  versionHistory: { analysisVersion: number; createdAt: string; generatedByAI: boolean }[];
-  currentVersion: number | undefined;
   isGenerating: boolean;
   onGenerate: () => void;
   errorMessage: string | null;
@@ -186,7 +167,6 @@ function CompetitorToolbar({
   viewMode: "grid" | "table";
   onViewModeChange: (val: "grid" | "table") => void;
 }) {
-  const router = useRouter();
 
   return (
     <div className="space-y-4">
@@ -395,9 +375,7 @@ function MarketOverviewCard({ analysis }: { analysis: SerializedCompetitorAnalys
   );
 }
 
-function CompetitorCard({ competitor, projectId }: { competitor: SerializedCompetitor; projectId: string }) {
-  const [isEditing, setIsEditing] = useState(false);
-  // We can add inline editing later if needed, for now just display
+function CompetitorCard({ competitor }: { competitor: SerializedCompetitor }) {
   
   const typeColor = 
     competitor.competitorType === "Direct" ? "bg-red-500/10 text-red-500 border-red-500/20" :
@@ -561,7 +539,7 @@ function VersionHistoryPanel({
       </CardHeader>
       <CardContent>
         <div className="space-y-3 relative before:absolute before:inset-0 before:ml-2.5 before:w-px before:bg-border/60">
-          {versionHistory.map((v: { analysisVersion: number; createdAt: string; generatedByAI: boolean }, i: number) => {
+          {versionHistory.map((v: { analysisVersion: number; createdAt: string; generatedByAI: boolean }) => {
             const isCurrent = currentVersion ? v.analysisVersion === currentVersion : v.analysisVersion === latestVersion;
             
             return (

@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
-import { AlertTriangle, ArrowRight, DollarSign, Loader2, Pencil, Rocket, Save, Target, Sparkles, TrendingUp, Users, CheckCircle2, ShieldCheck, ShieldAlert, LineChart, Globe2, Lightbulb, Clock3, Undo2, Zap } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { AlertTriangle, DollarSign, Loader2, Pencil, Rocket, Save, Target, Sparkles, TrendingUp, Users, CheckCircle2, ShieldCheck, ShieldAlert, Globe2, Lightbulb, Clock3, Undo2, Zap } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { formatProjectDate } from '@/lib/projects/utils';
 import { updateMarketOpportunityFrameworkAction, restoreMarketOpportunityVersionAction } from '@/app/dashboard/projects/[id]/market-opportunity/actions';
@@ -37,7 +37,7 @@ type MOToolbarProps = {
   errorMessage: string | null;
 };
 
-export function MarketOpportunityPanel({ projectId, analysis, versionHistory, currentVersion, isProjectDeleted }: Props) {
+export function MarketOpportunityPanel({ projectId, analysis, versionHistory, isProjectDeleted }: Props) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<MOFramework>('market');
@@ -261,11 +261,6 @@ function GTMSection({ data, projectId }: { data: SerializedGoToMarket, projectId
 }
 
 function InvestorSection({ data, projectId }: { data: SerializedInvestorReadiness, projectId: string }) {
-  const getScoreColor = (score: number) => {
-    if (score >= 70) return 'text-emerald-600 bg-emerald-50 border-emerald-200';
-    if (score >= 50) return 'text-amber-600 bg-amber-50 border-amber-200';
-    return 'text-rose-600 bg-rose-50 border-rose-200';
-  };
   const getBarColor = (score: number) => {
     if (score >= 70) return 'bg-emerald-500';
     if (score >= 50) return 'bg-amber-500';

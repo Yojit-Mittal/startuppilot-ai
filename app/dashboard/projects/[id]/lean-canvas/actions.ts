@@ -58,7 +58,7 @@ export async function generateLeanCanvas(projectId: string): Promise<LeanCanvasA
 }
 
 export async function getLeanCanvas(projectId: string, version?: number) {
-  const project = await requireOwnedProject(projectId, "WRITE");
+  const project = await requireOwnedProject(projectId, "READ");
   if (!project) return null;
 
   const parsedVersion = version ? leanCanvasVersionSchema.safeParse(version) : null;
@@ -69,7 +69,7 @@ export async function getLeanCanvas(projectId: string, version?: number) {
 }
 
 export async function getLeanCanvasHistory(projectId: string) {
-  const project = await requireOwnedProject(projectId, "WRITE");
+  const project = await requireOwnedProject(projectId, "READ");
   if (!project) return [];
 
   const history = await LeanCanvasRepository.getHistoryForProject(project.id);
@@ -114,7 +114,7 @@ export async function saveLeanCanvas(projectId: string, version: number, input: 
 }
 
 export async function restoreVersion(projectId: string, version: number): Promise<LeanCanvasActionState> {
-  const project = await requireOwnedProject(projectId);
+  const project = await requireOwnedProject(projectId, "WRITE");
   const parsedVersion = leanCanvasVersionSchema.safeParse(version);
 
   if (!project || !parsedVersion.success) return { ok: false, message: "Lean Canvas version not found." };
@@ -138,7 +138,7 @@ export async function restoreVersion(projectId: string, version: number): Promis
 }
 
 export async function deleteVersion(projectId: string, version: number): Promise<LeanCanvasActionState> {
-  const project = await requireOwnedProject(projectId);
+  const project = await requireOwnedProject(projectId, "WRITE");
   const parsedVersion = leanCanvasVersionSchema.safeParse(version);
 
   if (!project || !parsedVersion.success) return { ok: false, message: "Lean Canvas version not found." };

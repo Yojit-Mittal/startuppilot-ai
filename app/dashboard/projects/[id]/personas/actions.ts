@@ -68,7 +68,7 @@ export async function generatePersonas(projectId: string): Promise<PersonaAction
 // ── Read ─────────────────────────────────────────────────────────────────────
 
 export async function getPersonas(projectId: string, rawQuery?: Record<string, unknown>) {
-  const project = await requireOwnedProject(projectId, "WRITE");
+  const project = await requireOwnedProject(projectId, "READ");
   if (!project) return [];
 
   const query = personaQuerySchema.parse(rawQuery ?? {});
@@ -105,7 +105,7 @@ export async function getPersonas(projectId: string, rawQuery?: Record<string, u
 }
 
 export async function getPersonaVersionHistory(projectId: string) {
-  const project = await requireOwnedProject(projectId, "WRITE");
+  const project = await requireOwnedProject(projectId, "READ");
   if (!project) return [];
   return PersonaVersionManager.getVersionHistory(project.id);
 }
@@ -209,7 +209,7 @@ export async function deletePersonaVersion(
   projectId: string,
   version: number
 ): Promise<PersonaActionState> {
-  const project = await requireOwnedProject(projectId);
+  const project = await requireOwnedProject(projectId, "WRITE");
   if (!project) return { ok: false, message: "Project not found." };
 
   try {

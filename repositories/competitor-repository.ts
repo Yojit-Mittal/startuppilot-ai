@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { CompetitorAnalysis, Competitor, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 export class CompetitorRepository {
   /**
@@ -78,24 +78,37 @@ export class CompetitorRepository {
   }
 
   /**
-   * Updates an existing individual competitor.
+   * Updates an existing individual competitor scoped to a project.
    */
   static async updateCompetitor(
+    projectId: string,
     competitorId: string,
     data: Prisma.CompetitorUpdateInput
   ) {
+    const existing = await prisma.competitor.findFirst({
+      where: { id: competitorId, analysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error("Competitor not found or access denied");
+
     return prisma.competitor.update({
-      where: { id: competitorId },
+      where: { id: existing.id },
       data,
     });
   }
 
   /**
-   * Deletes an individual competitor.
+   * Deletes an individual competitor scoped to a project.
    */
-  static async deleteCompetitor(competitorId: string) {
+  static async deleteCompetitor(projectId: string, competitorId: string) {
+    const existing = await prisma.competitor.findFirst({
+      where: { id: competitorId, analysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error("Competitor not found or access denied");
+
     return prisma.competitor.delete({
-      where: { id: competitorId },
+      where: { id: existing.id },
     });
   }
 

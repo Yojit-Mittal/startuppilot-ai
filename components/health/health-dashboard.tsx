@@ -48,21 +48,23 @@ export function StartupHealthDashboard({
   dashboard: HealthDashboardData | null;
   isProjectDeleted?: boolean;
 }) {
-  const [localDashboard] = useState(dashboard);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
   const refresh = useMutation({
     mutationFn: () => createJob({ projectId, jobType: 'HealthScoreRefresh' }),
     onSuccess: async (result) => {
       if (!result.success) {
-        setMessage(result.error);
+        setMessage({ tone: 'error', text: result.error });
         return;
       }
-      setMessage('Health refresh queued. The dashboard will update after the background job completes.');
+      setMessage({ tone: 'success', text: 'Health refresh queued. The dashboard will update after the background job completes.' });
+    },
+    onError: (error) => {
+      setMessage({ tone: 'error', text: error instanceof Error ? error.message : 'Failed to refresh health.' });
     },
   });
 
-  if (!localDashboard) {
+  if (!dashboard) {
     return (
       <Card className="border-border/70 bg-card/80 shadow-sm">
         <CardContent className="flex min-h-64 flex-col items-center justify-center gap-3 text-center">
@@ -71,6 +73,18 @@ export function StartupHealthDashboard({
             <h2 className="text-lg font-semibold">Startup health is unavailable</h2>
             <p className="mt-1 text-sm text-muted-foreground">Add startup analyses first, then refresh this dashboard.</p>
           </div>
+          {message && (
+            <p
+              role="alert"
+              className={
+                message.tone === 'error'
+                  ? 'rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive'
+                  : 'rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700'
+              }
+            >
+              {message.text}
+            </p>
+          )}
           <Button disabled={refresh.isPending || isProjectDeleted} onClick={() => refresh.mutate()} className="gap-2">
             {refresh.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Refresh health
@@ -82,34 +96,45 @@ export function StartupHealthDashboard({
 
   return (
     <div className="space-y-6">
-      <HealthToolbar dashboard={localDashboard} disabled={isProjectDeleted || refresh.isPending} onRefresh={() => refresh.mutate()} isRefreshing={refresh.isPending} />
-      {message && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{message}</p>}
-      <ExecutiveSummary dashboard={localDashboard} />
+      <HealthToolbar dashboard={dashboard} disabled={isProjectDeleted || refresh.isPending} onRefresh={() => refresh.mutate()} isRefreshing={refresh.isPending} />
+      {message && (
+        <p
+          role="alert"
+          className={
+            message.tone === 'error'
+              ? 'rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive'
+              : 'rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700'
+          }
+        >
+          {message.text}
+        </p>
+      )}
+      <ExecutiveSummary dashboard={dashboard} />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <HealthScoreCard title="Overall Health" value={localDashboard.scores.overallHealthScore} caption={localDashboard.status.startupReadiness} icon={Gauge} />
-        <HealthScoreCard title="Investment Readiness" value={localDashboard.scores.investorReadinessScore} caption={localDashboard.status.investmentReadiness} icon={ShieldCheck} />
-        <HealthScoreCard title="Execution Progress" value={localDashboard.scores.executionScore} caption={localDashboard.status.executionProgress} icon={Activity} />
-        <HealthScoreCard title="Market Readiness" value={localDashboard.scores.marketScore} caption={localDashboard.status.marketReadiness} icon={TrendingUp} />
+        <HealthScoreCard title="Overall Health" value={dashboard.scores.overallHealthScore} caption={dashboard.status.startupReadiness} icon={Gauge} />
+        <HealthScoreCard title="Investment Readiness" value={dashboard.scores.investorReadinessScore} caption={dashboard.status.investmentReadiness} icon={ShieldCheck} />
+        <HealthScoreCard title="Execution Progress" value={dashboard.scores.executionScore} caption={dashboard.status.executionProgress} icon={Activity} />
+        <HealthScoreCard title="Market Readiness" value={dashboard.scores.marketScore} caption={dashboard.status.marketReadiness} icon={TrendingUp} />
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <RadarChartCard data={localDashboard.radarData} />
-        <ReadinessGauge score={localDashboard.scores.overallHealthScore} riskLevel={localDashboard.status.riskLevel} />
+        <RadarChartCard data={dashboard.radarData} />
+        <ReadinessGauge score={dashboard.scores.overallHealthScore} riskLevel={dashboard.status.riskLevel} />
       </div>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {localDashboard.trendCards.map((trend) => <TrendCard key={trend.label} trend={trend} />)}
+        {dashboard.trendCards.map((trend) => <TrendCard key={trend.label} trend={trend} />)}
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
-        <HealthTimeline data={localDashboard.timeline} />
-        <CompletionTracker items={localDashboard.completion.items} percentage={localDashboard.completion.percentage} />
+        <HealthTimeline data={dashboard.timeline} />
+        <CompletionTracker items={dashboard.completion.items} percentage={dashboard.completion.percentage} />
       </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
-        <RiskHeatmap items={localDashboard.riskHeatmap} />
+        <RiskHeatmap items={dashboard.riskHeatmap} />
         <div className="space-y-4">
-          {localDashboard.insights.slice(0, 5).map((insight) => <InsightCard key={insight.title} insight={insight} />)}
+          {dashboard.insights.slice(0, 5).map((insight) => <InsightCard key={insight.title} insight={insight} />)}
         </div>
       </div>
-      <DecisionPanel dashboard={localDashboard} />
-      <ProjectTimeline dashboard={localDashboard} />
+      <DecisionPanel dashboard={dashboard} />
+      <ProjectTimeline dashboard={dashboard} />
     </div>
   );
 }

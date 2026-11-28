@@ -47,6 +47,7 @@ export function Features() {
           title="Everything You Need to Validate"
           description="A rigorous suite of AI-driven tools built for founders to stress-test hypotheses, analyze market moats, and execute with clarity."
           align="center"
+          tone="dark"
         />
 
         <motion.div

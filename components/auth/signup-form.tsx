@@ -91,7 +91,7 @@ export function SignupForm({ nextPath = "/dashboard" }: { nextPath?: string }) {
               type="text"
               autoComplete="name"
               placeholder="Alex Morgan"
-              className={`w-full rounded-md border ${
+              className={`auth-dark-input w-full rounded-md border ${
                 errors.fullName ? "border-rose-500" : "border-gray-700"
               } bg-gray-900 px-3.5 py-2.5 pl-9 text-sm text-gray-100 placeholder:text-gray-500 outline-none transition-colors focus:border-violet-400 focus:ring-1 focus:ring-violet-400`}
               {...register("fullName")}
@@ -114,7 +114,7 @@ export function SignupForm({ nextPath = "/dashboard" }: { nextPath?: string }) {
               type="email"
               autoComplete="email"
               placeholder="you@company.com"
-              className={`w-full rounded-md border ${
+              className={`auth-dark-input w-full rounded-md border ${
                 errors.email ? "border-rose-500" : "border-gray-700"
               } bg-gray-900 px-3.5 py-2.5 pl-9 text-sm text-gray-100 placeholder:text-gray-500 outline-none transition-colors focus:border-violet-400 focus:ring-1 focus:ring-violet-400`}
               {...register("email")}
@@ -137,7 +137,7 @@ export function SignupForm({ nextPath = "/dashboard" }: { nextPath?: string }) {
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               placeholder="Create a strong password"
-              className={`w-full rounded-md border ${
+              className={`auth-dark-input w-full rounded-md border ${
                 errors.password ? "border-rose-500" : "border-gray-700"
               } bg-gray-900 px-3.5 py-2.5 pl-9 pr-10 text-sm text-gray-100 placeholder:text-gray-500 outline-none transition-colors focus:border-violet-400 focus:ring-1 focus:ring-violet-400`}
               {...register("password")}
@@ -169,7 +169,7 @@ export function SignupForm({ nextPath = "/dashboard" }: { nextPath?: string }) {
             type="password"
             autoComplete="new-password"
             placeholder="Repeat your password"
-            className={`w-full rounded-md border ${
+            className={`auth-dark-input w-full rounded-md border ${
               errors.confirmPassword ? "border-rose-500" : "border-gray-700"
             } bg-gray-900 px-3.5 py-2.5 text-sm text-gray-100 placeholder:text-gray-500 outline-none transition-colors focus:border-violet-400 focus:ring-1 focus:ring-violet-400`}
             {...register("confirmPassword")}
@@ -196,7 +196,7 @@ export function SignupForm({ nextPath = "/dashboard" }: { nextPath?: string }) {
         >
           {isSubmitting ? (
             <div className="flex items-center gap-2">
-              <MatrixLoader size="sm" variant="violet" />
+              <MatrixLoader size="sm" variant="dark" />
               <span>Creating account...</span>
             </div>
           ) : (

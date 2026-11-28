@@ -42,7 +42,11 @@ export class SecurityService {
 
   static isTrustedOrigin(requestUrl: string, origin: string | null) {
     if (!origin) return false;
-    return new URL(origin).origin === new URL(requestUrl).origin;
+    try {
+      return new URL(origin).origin === new URL(requestUrl).origin;
+    } catch {
+      return false;
+    }
   }
 
   static rateLimit(key: string, limit = 120, windowMs = 60_000): RateLimitResult {

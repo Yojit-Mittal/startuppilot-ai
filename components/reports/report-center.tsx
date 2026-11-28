@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Download, FileCode2, FileJson, FileText, Loader2, Printer, Sparkles, Table, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -42,6 +42,10 @@ export function ReportCenter({ projectId, reports, isProjectDeleted }: { project
   const [selectedSections, setSelectedSections] = useState<string[]>([...COMPLETE_REPORT_SECTIONS]);
   const [localReports, setLocalReports] = useState(reports);
   const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    setLocalReports(reports);
+  }, [reports]);
 
   const selectedTypeLabel = REPORT_TYPE_LABELS[type];
   const selectedFormat = formatOptions.find((option) => option.value === format) ?? formatOptions[0];

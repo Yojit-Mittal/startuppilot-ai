@@ -38,7 +38,7 @@ export async function generateCompetitorAnalysisAction(projectId: string) {
 
 export async function getCompetitorAnalysis(projectId: string, version?: number) {
   try {
-    await verifyProjectAccess(projectId, "WRITE");
+    await verifyProjectAccess(projectId, "READ");
     const analysis = version 
       ? await CompetitorRepository.getAnalysisByVersion(projectId, version)
       : await CompetitorRepository.getLatestAnalysis(projectId);
@@ -53,7 +53,7 @@ export async function getCompetitorAnalysis(projectId: string, version?: number)
 
 export async function getCompetitorVersionHistory(projectId: string) {
   try {
-    await verifyProjectAccess(projectId, "WRITE");
+    await verifyProjectAccess(projectId, "READ");
     const history = await CompetitorRepository.getVersionHistory(projectId);
     return history.map(h => ({
       analysisVersion: h.analysisVersion,
@@ -70,7 +70,7 @@ export async function updateCompetitorAction(projectId: string, competitorId: st
   try {
     await verifyProjectAccess(projectId, "WRITE");
     
-    await CompetitorRepository.updateCompetitor(competitorId, data);
+    await CompetitorRepository.updateCompetitor(projectId, competitorId, data);
     
     await refreshHealthAfterMutation(projectId);
     revalidatePath(`/dashboard/projects/${projectId}`);
@@ -83,9 +83,9 @@ export async function updateCompetitorAction(projectId: string, competitorId: st
 
 export async function deleteCompetitorAction(projectId: string, competitorId: string) {
   try {
-    await verifyProjectAccess(projectId);
+    await verifyProjectAccess(projectId, "WRITE");
     
-    await CompetitorRepository.deleteCompetitor(competitorId);
+    await CompetitorRepository.deleteCompetitor(projectId, competitorId);
     
     await refreshHealthAfterMutation(projectId);
     revalidatePath(`/dashboard/projects/${projectId}`);
@@ -98,7 +98,7 @@ export async function deleteCompetitorAction(projectId: string, competitorId: st
 
 export async function restoreCompetitorAnalysisVersionAction(projectId: string, version: number) {
   try {
-    await verifyProjectAccess(projectId);
+    await verifyProjectAccess(projectId, "WRITE");
     
     // Will duplicate the old version and bump version number
     await CompetitorVersionManager.restoreVersion(projectId, version);

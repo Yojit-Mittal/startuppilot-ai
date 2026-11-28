@@ -74,6 +74,23 @@ describe('email and password authentication actions', () => {
     expect(mocks.syncAuthUser).toHaveBeenCalledWith(user);
   });
 
+  it('returns a friendly message when signup detects an already-registered email via empty identities', async () => {
+    auth.signUp.mockResolvedValue({ data: { session: null, user: { id: 'existing', identities: [] } }, error: null });
+
+    await expect(signupAction({
+      fullName: 'Ada Lovelace',
+      email: 'ada@example.com',
+      password,
+      confirmPassword: password,
+      acceptTerms: true,
+    })).resolves.toMatchObject({
+      success: false,
+      message: 'An account with this email already exists. Try signing in.',
+    });
+
+    expect(mocks.syncAuthUser).not.toHaveBeenCalled();
+  });
+
   it('signs in with email/password and preserves the requested session duration', async () => {
     const user = { id: 'existing-user' };
     auth.signInWithPassword.mockResolvedValue({ data: { session: { access_token: 'token' }, user }, error: null });

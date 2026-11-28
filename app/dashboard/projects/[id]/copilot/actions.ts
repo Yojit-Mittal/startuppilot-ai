@@ -82,7 +82,7 @@ export async function sendMessage(projectId: string, input: unknown) {
 
 export async function getConversation(projectId: string, conversationId: string): Promise<SerializedCopilotConversation | null> {
   try {
-    await verifyProjectAccess(projectId, 'WRITE');
+    await verifyProjectAccess(projectId, 'READ');
     const parsed = conversationIdSchema.parse(conversationId);
     const conversation = await CopilotRepository.getConversation(projectId, parsed);
     if (!conversation) return null;
@@ -94,7 +94,7 @@ export async function getConversation(projectId: string, conversationId: string)
 
 export async function getConversations(projectId: string): Promise<SerializedCopilotConversationSummary[]> {
   try {
-    await verifyProjectAccess(projectId, 'WRITE');
+    await verifyProjectAccess(projectId, 'READ');
     const conversations = await CopilotRepository.listConversations(projectId);
     return conversations.map(serializeConversationSummary);
   } catch {
@@ -104,7 +104,7 @@ export async function getConversations(projectId: string): Promise<SerializedCop
 
 export async function searchConversation(projectId: string, input: unknown) {
   try {
-    await verifyProjectAccess(projectId, 'WRITE');
+    await verifyProjectAccess(projectId, 'READ');
     const data = searchConversationSchema.parse(input ?? {});
     const conversations = await CopilotRepository.searchConversations(projectId, data.query);
     return { success: true as const, data: conversations.map(serializeConversationSummary) };
@@ -115,7 +115,7 @@ export async function searchConversation(projectId: string, input: unknown) {
 
 export async function renameConversation(projectId: string, input: unknown) {
   try {
-    await verifyProjectAccess(projectId);
+    await verifyProjectAccess(projectId, 'WRITE');
     const data = renameConversationSchema.parse(input);
     await CopilotRepository.renameConversation(projectId, data.conversationId, data.title);
     revalidatePath(`/dashboard/projects/${projectId}`);
@@ -127,7 +127,7 @@ export async function renameConversation(projectId: string, input: unknown) {
 
 export async function pinConversation(projectId: string, input: unknown) {
   try {
-    await verifyProjectAccess(projectId);
+    await verifyProjectAccess(projectId, 'WRITE');
     const data = pinConversationSchema.parse(input);
     await CopilotRepository.setPinned(projectId, data.conversationId, data.isPinned);
     revalidatePath(`/dashboard/projects/${projectId}`);
@@ -139,7 +139,7 @@ export async function pinConversation(projectId: string, input: unknown) {
 
 export async function deleteConversation(projectId: string, conversationId: string) {
   try {
-    await verifyProjectAccess(projectId);
+    await verifyProjectAccess(projectId, 'WRITE');
     const parsed = conversationIdSchema.parse(conversationId);
     await CopilotRepository.deleteConversation(projectId, parsed);
     revalidatePath(`/dashboard/projects/${projectId}`);

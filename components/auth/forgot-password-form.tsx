@@ -62,7 +62,7 @@ export function ForgotPasswordForm() {
               type="email"
               autoComplete="email"
               placeholder="you@company.com"
-              className={`w-full rounded-md border ${
+              className={`auth-dark-input w-full rounded-md border ${
                 errors.email ? "border-rose-500" : "border-gray-700"
               } bg-gray-900 px-3.5 py-2.5 pl-9 text-sm text-gray-100 placeholder:text-gray-500 outline-none transition-colors focus:border-violet-400 focus:ring-1 focus:ring-violet-400`}
               {...register("email")}
@@ -78,7 +78,7 @@ export function ForgotPasswordForm() {
         >
           {isSubmitting ? (
             <div className="flex items-center gap-2">
-              <MatrixLoader size="sm" variant="violet" />
+              <MatrixLoader size="sm" variant="dark" />
               <span>Sending link...</span>
             </div>
           ) : (

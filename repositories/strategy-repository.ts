@@ -87,30 +87,54 @@ export class StrategyRepository {
     });
   }
 
-  static async updateSwot(swotId: string, data: Prisma.SWOTAnalysisUpdateInput) {
+  static async updateSwot(projectId: string, swotId: string, data: Prisma.SWOTAnalysisUpdateInput) {
+    const existing = await prisma.sWOTAnalysis.findFirst({
+      where: { id: swotId, strategicAnalysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error("SWOT analysis not found or access denied");
+
     return prisma.sWOTAnalysis.update({
-      where: { id: swotId },
+      where: { id: existing.id },
       data,
     });
   }
 
-  static async updateBusinessModel(bmcId: string, data: Prisma.BusinessModelCanvasUpdateInput) {
+  static async updateBusinessModel(projectId: string, bmcId: string, data: Prisma.BusinessModelCanvasUpdateInput) {
+    const existing = await prisma.businessModelCanvas.findFirst({
+      where: { id: bmcId, strategicAnalysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error("Business model canvas not found or access denied");
+
     return prisma.businessModelCanvas.update({
-      where: { id: bmcId },
+      where: { id: existing.id },
       data,
     });
   }
 
-  static async updatePorterForces(porterId: string, data: Prisma.PortersFiveForcesUpdateInput) {
+  static async updatePorterForces(projectId: string, porterId: string, data: Prisma.PortersFiveForcesUpdateInput) {
+    const existing = await prisma.portersFiveForces.findFirst({
+      where: { id: porterId, strategicAnalysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error("Porter's Five Forces not found or access denied");
+
     return prisma.portersFiveForces.update({
-      where: { id: porterId },
+      where: { id: existing.id },
       data,
     });
   }
 
-  static async updatePestel(pestelId: string, data: Prisma.PESTELAnalysisUpdateInput) {
+  static async updatePestel(projectId: string, pestelId: string, data: Prisma.PESTELAnalysisUpdateInput) {
+    const existing = await prisma.pESTELAnalysis.findFirst({
+      where: { id: pestelId, strategicAnalysis: { projectId } },
+      select: { id: true },
+    });
+    if (!existing) throw new Error("PESTEL analysis not found or access denied");
+
     return prisma.pESTELAnalysis.update({
-      where: { id: pestelId },
+      where: { id: existing.id },
       data,
     });
   }

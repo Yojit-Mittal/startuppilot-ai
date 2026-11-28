@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowRight, Compass, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
+import { ArrowRight, Compass, ShieldCheck, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TopologicalBackground } from '@/components/common/topological-background';
 import { OrbLoader } from '@/components/ui/orb-loader';

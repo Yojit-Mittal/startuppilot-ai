@@ -395,6 +395,28 @@
   animation: matrix-scan 1s infinite linear;
 }
 
+.matrix-loader-dark {
+  display: inline-block;
+  background:
+    linear-gradient(#0000 calc(1 * 100% / 6), #030712 0 calc(3 * 100% / 6), #0000 0),
+    linear-gradient(#0000 calc(2 * 100% / 6), #030712 0 calc(4 * 100% / 6), #0000 0),
+    linear-gradient(#0000 calc(3 * 100% / 6), #030712 0 calc(5 * 100% / 6), #0000 0);
+  background-size: 28% 400%;
+  background-repeat: no-repeat;
+  animation: matrix-scan 1s infinite linear;
+}
+
+/* Keep dark auth inputs dark when browser autofill activates */
+.auth-dark-input:-webkit-autofill,
+.auth-dark-input:-webkit-autofill:hover,
+.auth-dark-input:-webkit-autofill:focus,
+.auth-dark-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #111827 inset !important;
+  -webkit-text-fill-color: #f3f4f6 !important;
+  caret-color: #f3f4f6;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 @keyframes matrix-scan {
   0% {
     background-position: 0% 100%, 50% 100%, 100% 100%;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import {
   Activity,
@@ -63,13 +63,20 @@ export function AnalyticsDashboard({ projectId, analytics, isProjectDeleted }: {
   const [range, setRange] = useState<RangeKey>('30d');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    setData(analytics);
+  }, [analytics]);
 
   const refresh = useMutation({
     mutationFn: () => createJob({ projectId, jobType: 'AnalyticsSnapshot' }),
     onSuccess: async (result) => {
-      if (!result.success) return setMessage(result.error);
-      setMessage('Analytics refresh queued. The dashboard will update after the background job completes.');
+      if (!result.success) return setMessage({ tone: 'error', text: result.error });
+      setMessage({ tone: 'success', text: 'Analytics refresh queued. The dashboard will update after the background job completes.' });
+    },
+    onError: (error) => {
+      setMessage({ tone: 'error', text: error instanceof Error ? error.message : 'Failed to refresh analytics.' });
     },
   });
 
@@ -92,6 +99,18 @@ export function AnalyticsDashboard({ projectId, analytics, isProjectDeleted }: {
             <h2 className="text-lg font-semibold">Analytics are unavailable</h2>
             <p className="mt-1 text-sm text-muted-foreground">Refresh analytics after adding project analyses.</p>
           </div>
+          {message && (
+            <p
+              role="alert"
+              className={
+                message.tone === 'error'
+                  ? 'rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive'
+                  : 'rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700'
+              }
+            >
+              {message.text}
+            </p>
+          )}
           <Button disabled={refresh.isPending || isProjectDeleted} onClick={() => refresh.mutate()} className="gap-2">
             {refresh.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Refresh analytics
@@ -105,7 +124,18 @@ export function AnalyticsDashboard({ projectId, analytics, isProjectDeleted }: {
     <div id="analytics-dashboard-root" className="space-y-6">
       <AnalyticsToolbar projectId={projectId} data={data} disabled={isProjectDeleted || refresh.isPending} refreshing={refresh.isPending} onRefresh={() => refresh.mutate()} />
       <FilterBar range={range} from={from} to={to} loading={loadRange.isPending} onRange={changeRange} onFrom={setFrom} onTo={setTo} onApply={() => loadRange.mutate(range)} />
-      {message && <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{message}</p>}
+      {message && (
+        <p
+          role="alert"
+          className={
+            message.tone === 'error'
+              ? 'rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive'
+              : 'rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-700'
+          }
+        >
+          {message.text}
+        </p>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {data.kpis.slice(0, 4).map((kpi) => <KpiCard key={kpi.label} kpi={kpi} />)}
